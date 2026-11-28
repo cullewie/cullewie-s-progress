@@ -32,8 +32,8 @@
                   },
                   {
                       "path":  "Scripts/GPU/NVIDIA/Driver.ps1",
-                      "size":  21659,
-                      "sha256":  "4a30dd5d81a1f5248183f4f5a1096e1f9ece0c5f3276003d6a107c6c820558d2",
+                      "size":  21543,
+                      "sha256":  "7ddc7d86c674b13d1a2aaece3eaeb5d571b51a34a00d6c4c925f1a292dec34aa",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
