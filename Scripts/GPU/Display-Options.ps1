@@ -1,5 +1,6 @@
 # Display options, last step of the setup:
-#   full-screen GPU scaling (stretch lower resolutions to the whole screen): always on, no question, a note is printed
+#   scaling on the display (no GPU scaling: a lower resolution goes to the monitor as it is and the monitor scales it,
+#   as its own Aspect Ratio setting says): always set, no question, a note is printed
 #   digital vibrance (NVIDIA) / saturation (AMD): asked
 # -Scaling no skips the scaling, -Level skips the question. -TestOnly validates and reads, but changes nothing.
 param(
@@ -32,10 +33,10 @@ public static class DisplayOptions {
 
     const uint QDC_ONLY_ACTIVE_PATHS = 2;
     const uint SDC_USE_SUPPLIED_DISPLAY_CONFIG = 0x20, SDC_VALIDATE = 0x40, SDC_APPLY = 0x80, SDC_SAVE_TO_DATABASE = 0x200, SDC_ALLOW_CHANGES = 0x400;
-    public const uint SCALING_STRETCHED = 3;
+    public const uint SCALING_IDENTITY = 1;   // no GPU scaling: the display scales (3 would be GPU stretched)
 
-    // returns the current scaling of every active display path, then (when set) switches all of them to stretched
-    public static string SetStretched(bool apply) {
+    // returns the current scaling of every active display path, then (when set) switches all of them to identity
+    public static string SetDisplayScaling(bool apply) {
         uint numPaths, numModes;
         int r = GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, out numPaths, out numModes);
         if (r != 0) return "GetDisplayConfigBufferSizes failed: " + r;
@@ -46,7 +47,7 @@ public static class DisplayOptions {
         List<string> before = new List<string>();
         for (int i = 0; i < numPaths; i++) {
             before.Add(paths[i].targetInfo.scaling.ToString());
-            paths[i].targetInfo.scaling = SCALING_STRETCHED;
+            paths[i].targetInfo.scaling = SCALING_IDENTITY;
         }
         uint flags = SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_ALLOW_CHANGES | (apply ? (SDC_APPLY | SDC_SAVE_TO_DATABASE) : SDC_VALIDATE);
         r = SetDisplayConfig(numPaths, paths, numModes, modes, flags);
@@ -114,8 +115,8 @@ public static class DisplayOptions {
     const int ADAPTERINFO_SIZE = 1572, INDEX_OFFSET = 4, VENDOR_OFFSET = 4 + 4 + 256 + 12, PRESENT_OFFSET = VENDOR_OFFSET + 4 + 512;
     const int DISPLAYINFO_SIZE = 552, INFOVALUE_OFFSET = 548;
 
-    // percent = AMD Software scale: 100 = default, 0..200; -1 leaves it. stretch: turn on GPU scaling.
-    public static List<string> Amd(int percent, bool stretch, bool apply) {
+    // percent = AMD Software scale: 100 = default, 0..200; -1 leaves it. displayScaling: turn GPU scaling off (the display scales).
+    public static List<string> Amd(int percent, bool displayScaling, bool apply) {
         List<string> log = new List<string>();
         IntPtr ctx;
         int r = ADL2_Main_Control_Create(allocKeepAlive, 1, out ctx);
@@ -154,9 +155,9 @@ public static class DisplayOptions {
                                 }
                             }
                             else line += " Color Saturation not supported";
-                            if (stretch) {
-                                if (apply) { r = ADL2_DFP_GPUScalingEnable_Set(ctx, index, logical, 1); line += r == 0 ? ", GPU scaling on" : ", GPU scaling failed: " + r; }
-                                else line += ", would turn GPU scaling on";
+                            if (displayScaling) {
+                                if (apply) { r = ADL2_DFP_GPUScalingEnable_Set(ctx, index, logical, 0); line += r == 0 ? ", GPU scaling off (display scales)" : ", GPU scaling failed: " + r; }
+                                else line += ", would turn GPU scaling off";
                             }
                             log.Add(line);
                         }
@@ -185,7 +186,7 @@ if ($Reapply) {
     $Scaling = 'no'
 }
 Write-Host 'Display options' -ForegroundColor Cyan
-# full-screen scaling is always turned on, without a question (-Scaling no skips it)
+# scaling on the display is always set, without a question (-Scaling no skips it)
 if (-not $Scaling) { $Scaling = 'yes' }
 if (-not $PSBoundParameters.ContainsKey('Level')) {
     if ($hasNvidia) { $Level = Read-Host 'Digital Vibrance yuzde kac olsun? 50 = varsayilan, 100 = en yuksek (bos = dokunma)' }
@@ -205,19 +206,19 @@ if ("$Level".Trim() -and "$Level".Trim() -ne 'none') {
 
 if ($Scaling -eq 'yes') {
     # current displays right away, through Windows itself (NVIDIA and AMD both honour it)
-    $result = [DisplayOptions]::SetStretched(-not $TestOnly)
+    $result = [DisplayOptions]::SetDisplayScaling(-not $TestOnly)
     if ($result -match 'result=0$') {
-        Write-Host "Not: Tam ekran olcekleme acildi. Dusuk cozunurlukler (or. 4:3) artik tum ekrana yayilir.$(if ($TestOnly) { ' (test only)' })" -ForegroundColor Green
+        Write-Host "Not: Olcekleme monitore birakildi (GPU olceklemez). Dusuk cozunurlukte goruntuyu monitor, kendi Aspect Ratio ayarina gore olcekler.$(if ($TestOnly) { ' (test only)' })" -ForegroundColor Green
     }
-    else { Write-Host "Full-screen scaling failed: $result" -ForegroundColor Red; $failed++ }
+    else { Write-Host "Display scaling failed: $result" -ForegroundColor Red; $failed++ }
     # every display layout Windows has saved, so other monitors or layouts get it too
     if (-not $TestOnly) {
         Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Configuration' -Recurse -ErrorAction SilentlyContinue |
             Where-Object { $null -ne (Get-ItemProperty $_.PSPath -Name Scaling -ErrorAction SilentlyContinue) } |
-            ForEach-Object { try { Set-ItemProperty $_.PSPath -Name Scaling -Value 3 -Type DWord } catch { } }
+            ForEach-Object { try { Set-ItemProperty $_.PSPath -Name Scaling -Value 1 -Type DWord } catch { } }
     }
 }
-else { Write-Host 'Full-screen scaling: left as is' }
+else { Write-Host 'Scaling: left as is' }
 
 try {
     if ($hasNvidia) {

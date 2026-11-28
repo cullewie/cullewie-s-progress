@@ -136,8 +136,8 @@
                   },
                   {
                       "path":  "Scripts/GPU/Display-Options.ps1",
-                      "size":  17064,
-                      "sha256":  "2d44a37b5412fe0c2196dc76c543edbe8112fcbcf796ed524b25ef0c848d43fb",
+                      "size":  17310,
+                      "sha256":  "6f79dc305d0958e7e01c10ef54dccc02ad811e3e3c2dcf8f05e254d9f6beec5e",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
@@ -153,7 +153,7 @@
                   {
                       "path":  "UI.ps1",
                       "size":  51506,
-                      "sha256":  "c48b41ce4dc2fec010dab47d17a6e0fd56994dbe4cf5cdf8d255f03ef3f7753d",
+                      "sha256":  "765f03cad1ab911bb2c1a9e16e6c5bb538f797901db1cc6df8adf458947138cf",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null

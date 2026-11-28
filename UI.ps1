@@ -78,7 +78,7 @@ function Get-ExpectedSteps([string]$Mode, [string]$Apps, [string]$Gpu, [switch]$
     $list['Timer Resolution On'] = 'Timer Resolution'
     $list['Windows Tweaks (apps, widgets, Copilot, settings)'] = 'Windows ayarları'
     if ($Apps -in 'store', 'xbox') { $list['Microsoft Store / Xbox apps'] = 'Store / Xbox uygulamaları' }
-    $list['Display: full-screen scaling and vibrance'] = 'Tam ekran ölçekleme'
+    $list['Display: full-screen scaling and vibrance'] = 'Ölçekleme: monitör'
     $list['Services Off'] = 'Hizmetler'
     $list['Restart (final)'] = 'Son yeniden başlatma'
     # an extra setup script runs after the last restart; its own rows (##step lines) follow this one
