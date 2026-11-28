@@ -18,9 +18,8 @@
     # Paths are relative to the extracted package folder.
     # Edit this list to keep a component:
     #   - HDAudio : NVIDIA HDMI/DisplayPort audio driver. Remove this line if you use audio over HDMI/DP.
-    #   - NvCpl   : NOT in the list on purpose. User reports say current packages carry the NVIDIA Control Panel AppX here.
-    #               Kept so Control Panel can install without the Microsoft Store. Not verified by NVIDIA documentation.
-    #               Check after install: Get-AppxPackage NVIDIACorp.NVIDIAControlPanel
+    #   - NvCpl   : NVIDIA Control Panel. Deleted: this system must not get Control Panel.
+    #               Check after install (must return nothing): Get-AppxPackage NVIDIACorp.NVIDIAControlPanel
     #   - PhysX   : PhysX system software.
     # The package layout can change between driver versions. A missing path is ignored.
     # ------------------------------------------------------------------
@@ -32,6 +31,7 @@
         'NvApp.MessageBus'
         'NvBackend'
         'NvContainer'
+        'NvCpl'
         'NvDLISR'
         'NVPCF'
         'NvTelemetry'
