@@ -19,6 +19,9 @@
     # Edit this list to keep a component:
     #   - HDAudio : NVIDIA HDMI/DisplayPort audio driver. Remove this line if you use audio over HDMI/DP.
     #   - NvCpl   : NVIDIA Control Panel. Deleted: this system must not get Control Panel.
+    #               The Control Panel AppX itself stays in Display.Driver\NVCPL. DisplayDriver.nvi provisions it
+    #               only when Feature.NvCpl is set, and on a clean install without it removes an installed copy
+    #               (checked with 621.40: no Control Panel after install).
     #               Check after install (must return nothing): Get-AppxPackage NVIDIACorp.NVIDIAControlPanel
     #   - PhysX   : PhysX system software.
     # The package layout can change between driver versions. A missing path is ignored.
@@ -371,15 +374,17 @@
             throw "Display.Driver folder not found in the extracted package. The package layout changed."
         }
 
-        $Removed = 0
+        # Count a path as removed only when it is really gone afterwards; name the missing and the failed ones.
+        $Removed = 0; $Missing = @(); $Failed = @()
         foreach ($RelativePath in $DebloatPaths) {
             $FullPath = Join-Path $ExtractDir $RelativePath
-            if (Test-Path -LiteralPath $FullPath) {
-                Remove-Item -LiteralPath $FullPath -Recurse -Force -ErrorAction SilentlyContinue
-                $Removed++
-            }
+            if (-not (Test-Path -LiteralPath $FullPath)) { $Missing += $RelativePath; continue }
+            Remove-Item -LiteralPath $FullPath -Recurse -Force -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $FullPath) { $Failed += $RelativePath } else { $Removed++ }
         }
         Write-Host "Removed $Removed of $($DebloatPaths.Count) listed paths."
+        if ($Missing.Count) { Write-Host "Not in this package: $($Missing -join ', ')" }
+        if ($Failed.Count) { Write-Host "Could not remove (installed as usual): $($Failed -join ', ')" -ForegroundColor Yellow }
 
         # ---------------- INSTALL ----------------
 
