@@ -11,6 +11,49 @@
         "User-Agent" = "Mozilla/5.0"
     }
 
+    # ------------------------------------------------------------------
+    # DEBLOAT LIST (FR33THY method)
+    # Folders and files below are deleted from the extracted driver package
+    # BEFORE setup.exe runs. The installer skips what is missing.
+    # Paths are relative to the extracted package folder.
+    # Edit this list to keep a component:
+    #   - HDAudio : NVIDIA HDMI/DisplayPort audio driver. Remove this line if you use audio over HDMI/DP.
+    #   - NvCpl   : NVIDIA Control Panel. Deleted: this system must not get Control Panel.
+    #               Check after install (must return nothing): Get-AppxPackage NVIDIACorp.NVIDIAControlPanel
+    #   - PhysX   : PhysX system software.
+    # The package layout can change between driver versions. A missing path is ignored.
+    # ------------------------------------------------------------------
+    $DebloatPaths = @(
+        'Display.Nview'
+        'FrameViewSDK'
+        'HDAudio'
+        'MSVCRT'
+        'NvApp.MessageBus'
+        'NvBackend'
+        'NvContainer'
+        'NvCpl'
+        'NvDLISR'
+        'NVPCF'
+        'NvTelemetry'
+        'NvVAD'
+        'PhysX'
+        'PPC'
+        'ShadowPlay'
+        'NvApp\CEF'
+        'NvApp\osc'
+        'NvApp\Plugins'
+        'NvApp\UpgradeConsent'
+        'NvApp\www'
+        'NvApp\7z.dll'
+        'NvApp\7z.exe'
+        'NvApp\DarkModeCheck.exe'
+        'NvApp\InstallerExtension.dll'
+        'NvApp\NvApp.nvi'
+        'NvApp\NvAppApi.dll'
+        'NvApp\NvAppExt.dll'
+        'NvApp\NvConfigGenerator.dll'
+    )
+
     # download / install data: printed, and (when the run log is there) one INFO line in steps.log, so the setup
     # window and the log show size, time and speed. Never stops the driver step.
     function Write-DriverData([string]$Kind, [string]$Version, [int64]$Bytes = 0, [timespan]$Elapsed = [timespan]::Zero, [int]$ExitCode = 0) {
@@ -179,7 +222,10 @@
         }
 
         # Download
-        $TargetPath = Join-Path "$env:ProgramData\Cullewie\Work" "nvidia-driver-$($Driver.Version).exe"
+        $WorkDir = Join-Path $env:ProgramData 'Cullewie\Work'
+        New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null
+        $TargetPath = Join-Path $WorkDir "nvidia-driver-$($Driver.Version).exe"
+        $ExtractDir = Join-Path $WorkDir "nvidia-extract-$($Driver.Version)"
 
         Write-Host "`nDRIVER FOUND" -ForegroundColor Green
         Write-Host "GPU: $($GPU.Name)"
@@ -288,9 +334,63 @@
             Set-ItemProperty -Path $Key -Name 'PreventDeviceMetadataFromNetwork' -Value 1 -Type DWord
         }
 
-        Write-Host "INSTALLING NVIDIA DISPLAY DRIVER..." -ForegroundColor Green
+        # ---------------- DEBLOAT (extract, delete components) ----------------
 
-        $Installer = Start-Process -FilePath $TargetPath -ArgumentList @('-s', '-n', 'Display.Driver') -PassThru
+        Write-Host "`nPREPARING 7-ZIP..." -ForegroundColor Yellow
+        # The driver package is a 7-Zip self-extracting archive. Same rule as DDU.ps1: 7-Zip is installed only when
+        # missing (pinned release, SHA-256 checked) and removed again right after extraction; a 7-Zip the user had stays.
+        $SevenZip = "$env:SystemDrive\Program Files\7-Zip\7z.exe"
+        $Had7z = Test-Path -LiteralPath $SevenZip
+        if (-not $Had7z) {
+            $SevenZipSetup = Join-Path $WorkDir '7zip.exe'
+            Invoke-WebRequest "https://github.com/cullewie/cullewie-s-progress/releases/download/files/7zip.exe" -OutFile $SevenZipSetup -UseBasicParsing
+            if ((Get-FileHash $SevenZipSetup -Algorithm SHA256).Hash -ne '0859c524b8a63551848f0c246abddcb1d0b7b656b0fbfe879f8d85e61a9e6edd') { Remove-Item $SevenZipSetup -Force -ErrorAction SilentlyContinue; throw '7zip.exe SHA-256 mismatch; download stopped.' }
+            Start-Process -Wait $SevenZipSetup -ArgumentList '/S'
+            if (-not (Test-Path -LiteralPath $SevenZip)) { throw '7-Zip did not install; the driver cannot be extracted.' }
+        }
+
+        Write-Host "`nDEBLOATING DRIVER..." -ForegroundColor Yellow
+
+        if (Test-Path -LiteralPath $ExtractDir) {
+            Remove-Item -LiteralPath $ExtractDir -Recurse -Force
+        }
+
+        & $SevenZip x $TargetPath "-o$ExtractDir" -y | Out-Null
+        $ExtractCode = $LASTEXITCODE
+        if (-not $Had7z) { Start-Process -Wait "$env:SystemDrive\Program Files\7-Zip\Uninstall.exe" -ArgumentList '/S' -ErrorAction SilentlyContinue; Remove-Item (Join-Path $WorkDir '7zip.exe') -Force -ErrorAction SilentlyContinue }
+        if ($ExtractCode -ne 0) {
+            throw "7-Zip could not extract the driver package (exit code $ExtractCode)."
+        }
+
+        # Sanity check: the package layout must still have the display driver and setup.exe.
+        $SetupPath = Join-Path $ExtractDir 'setup.exe'
+        if (-not (Test-Path -LiteralPath $SetupPath)) {
+            throw "setup.exe not found in the extracted package. The package layout changed."
+        }
+        if (-not (Test-Path -LiteralPath (Join-Path $ExtractDir 'Display.Driver'))) {
+            throw "Display.Driver folder not found in the extracted package. The package layout changed."
+        }
+
+        $Removed = 0
+        foreach ($RelativePath in $DebloatPaths) {
+            $FullPath = Join-Path $ExtractDir $RelativePath
+            if (Test-Path -LiteralPath $FullPath) {
+                Remove-Item -LiteralPath $FullPath -Recurse -Force -ErrorAction SilentlyContinue
+                $Removed++
+            }
+        }
+        Write-Host "Removed $Removed of $($DebloatPaths.Count) listed paths."
+
+        # ---------------- INSTALL ----------------
+
+        Write-Host "INSTALLING NVIDIA DISPLAY DRIVER (clean install)..." -ForegroundColor Green
+
+        # Documented switches only (NVIDIA Installer 2.0 Command Line Guide DU-05230-01v06; NVIDIA Windows Driver Installation Guide):
+        #   -s     = silent, no UI
+        #   -n     = no reboot, even if one is required (exit code 1 = success, reboot required)
+        #   -clean = clean install with default settings; erases settings from previous installations
+        # -noreboot and -noeula are not in NVIDIA's documentation, so they are not used.
+        $Installer = Start-Process -FilePath $SetupPath -ArgumentList @('-s', '-n', '-clean') -WorkingDirectory $ExtractDir -PassThru
         $null = $Installer.Handle   # keeps ExitCode readable after a non -Wait start
         $InstallTimer = [System.Diagnostics.Stopwatch]::StartNew()
         $NextInstallReport = 15
@@ -305,8 +405,16 @@
         Write-Progress -Activity 'Installing NVIDIA display driver' -Completed
         [void](Write-DriverData -Kind 'install' -Version $Driver.Version -Elapsed $InstallTimer.Elapsed -ExitCode $Installer.ExitCode)
         if ($Installer.ExitCode -notin @(0, 1)) {
+            # Keep the extracted folder and the download so the failure can be inspected.
             throw "NVIDIA driver installer failed with exit code $($Installer.ExitCode)."
         }
+
+        # ---------------- CLEANUP (success only) ----------------
+
+        Remove-Item -LiteralPath $ExtractDir -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $TargetPath -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath (Join-Path $env:SystemDrive 'NVIDIA') -Recurse -Force -ErrorAction SilentlyContinue
+
         if ($Installer.ExitCode -eq 1) {
             Write-Host "The driver installed, but Windows reports that a restart is required. This script will not restart the computer." -ForegroundColor Yellow
         }
