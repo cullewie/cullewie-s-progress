@@ -136,8 +136,8 @@
                   },
                   {
                       "path":  "Scripts/GPU/Display-Options.ps1",
-                      "size":  17310,
-                      "sha256":  "6f79dc305d0958e7e01c10ef54dccc02ad811e3e3c2dcf8f05e254d9f6beec5e",
+                      "size":  17490,
+                      "sha256":  "07ca34c3ef6974866323421add5590a1bc3056acffdfc45a89731778f135e9ac",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
