@@ -405,11 +405,10 @@ foreach ($interface in Get-ChildItem "HKLM:\SYSTEM\CurrentControlSet\Services\Tc
     Set-Reg -Path $interface.PSPath -Name "TCPNoDelay" -Value 1
 }
 
-Write-Host "Interrupt steering on the toolkit power plan"
+# Interrupt steering: Power-Plan.ps1 sets it (FPSHEAVEN2026: Lock Interrupt Routing plugged in, Default on battery);
+# here it is only shown in Power Options
+Write-Host "Interrupt steering: shown in Power Options (the value comes from the power plan)"
 Set-Reg -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerSettings\48672f38-7a9a-4bb2-8bf8-3d85be19de4e\2bfc24f9-5ea2-4801-8213-3dbae01aa39d" -Name "Attributes" -Value 2
-powercfg /setacvalueindex 99999999-9999-9999-9999-999999999999 48672f38-7a9a-4bb2-8bf8-3d85be19de4e 2bfc24f9-5ea2-4801-8213-3dbae01aa39d 5 2>$null
-powercfg /setdcvalueindex 99999999-9999-9999-9999-999999999999 48672f38-7a9a-4bb2-8bf8-3d85be19de4e 2bfc24f9-5ea2-4801-8213-3dbae01aa39d 5 2>$null
-powercfg /setactive scheme_current 2>$null   # changed values apply only when the plan is re-activated
 
 # Device and GPU extras. Tweaks runs after the NVIDIA driver, so the GPU keys below already exist.
 Write-Host "GPU: MSI mode on, HDCP off"
