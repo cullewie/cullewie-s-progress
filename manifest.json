@@ -16,8 +16,8 @@
                   },
                   {
                       "path":  "README.md",
-                      "size":  1615,
-                      "sha256":  "41dbd0d7f1f14a4acd2added5a415653fb91ff2be8a49f3aae0ee6d4f0264246",
+                      "size":  2743,
+                      "sha256":  "bea3e7f1eae6d5170e579ebae6d6ccece7d47941908ecaebc7da73dc795a2097",
                       "role":  "documentation",
                       "origin":  "project",
                       "derivedFrom":  null
@@ -40,16 +40,16 @@
                   },
                   {
                       "path":  "Scripts/GPU/NVIDIA/Settings.ps1",
-                      "size":  16339,
-                      "sha256":  "268d28df1079fb666678ba9017790d744be289aff5ebdba95bde8caa2555822f",
+                      "size":  29694,
+                      "sha256":  "54c9aa8f4bbfba5648e222a048972701a6c2b5b1747a6beb594f09033a7631ed",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
                   },
                   {
                       "path":  "Scripts/Windows/Power-Plan.ps1",
-                      "size":  32744,
-                      "sha256":  "3213738306b45dae4830b6dc03190a9dca83d29265ece967ea428b16dd349fa9",
+                      "size":  48235,
+                      "sha256":  "52a0ccf1a38ff715ceaff76f6eccda7b614d2736bc583425ff2ebe414d0539a3",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
@@ -80,8 +80,8 @@
                   },
                   {
                       "path":  "Scripts/Windows/Tweaks.ps1",
-                      "size":  87235,
-                      "sha256":  "3646f43aec1dfa8f141ba2c2a73d1b517283456b96ce62b73a055178e1107bf3",
+                      "size":  87032,
+                      "sha256":  "89f3026959035ad9410fed06836b13b5382a203199fe4267c5ca6f79f41ef162",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
@@ -152,8 +152,48 @@
                   },
                   {
                       "path":  "UI.ps1",
-                      "size":  51690,
-                      "sha256":  "463071173146f51772f4c95148e1a3f521d10d5c1e1457295e47c290f65e16ae",
+                      "size":  93677,
+                      "sha256":  "1d746a2cb194b5ee2ce9f8d7eddd0a440437c704f7de06bc3ebf906c83288d57",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/Sistem.ps1",
+                      "size":  13267,
+                      "sha256":  "4070039ae5c6aed6c12b29ad2b2dbf2c9d34a5a875c28a5cceeb8dc86af0753e",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/Ekran.ps1",
+                      "size":  39998,
+                      "sha256":  "245b2434af9fbe7678db425e33491af99a52f745ab56a217d89c710dbc4ca4c3",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/Vibrance.ps1",
+                      "size":  6645,
+                      "sha256":  "7822de44014aa49be61e3ff541f91c1d781e4097628264f158932e773b6920c2",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/Paketler.ps1",
+                      "size":  21578,
+                      "sha256":  "05ec1d0a68f35e0058b209182dfcf7f0bb7feb4cc3e2a06c175cb1b56a2120dd",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/Kayitlar.ps1",
+                      "size":  13394,
+                      "sha256":  "9c60158637bf53dff5b0670e86eb02422d8ac86ab4d32be58b0d458f58288e98",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
