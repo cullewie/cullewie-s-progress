@@ -397,10 +397,11 @@ $xaml = @'
           </StackPanel>
         </RadioButton>
       </UniformGrid>
-      <DockPanel Grid.Row="2" Margin="6.71,10.86,6.71,0" LastChildFill="False">
-        <TextBlock x:Name="ModeNote" DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12.2" Foreground="#A9B0B6"
+      <!-- StartBtn comes first so it keeps its width; the note fills what is left and wraps (a long note used to push the button out) -->
+      <DockPanel Grid.Row="2" Margin="6.71,10.86,6.71,0" LastChildFill="True">
+        <Button x:Name="StartBtn" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="17.57,0,0,0" Style="{StaticResource Yellow}" Content="Başlat"/>
+        <TextBlock x:Name="ModeNote" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.2" Foreground="#A9B0B6"
                    Text="Bilgisayar 3 kez yeniden başlar. Her açılışta bu pencere kaldığı yerden devam eder."/>
-        <Button x:Name="StartBtn" DockPanel.Dock="Right" Style="{StaticResource Yellow}" Content="Başlat"/>
       </DockPanel>
     </Grid>
 
