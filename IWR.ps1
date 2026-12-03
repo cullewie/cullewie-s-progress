@@ -6,8 +6,8 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $previousSecurityProtocol = [Net.ServicePointManager]::SecurityProtocol
 $Repository = 'cullewie/cullewie-s-progress'
-$PayloadCommit = '326cecdb192333f55e590c616707d693c6126f6b'
-$ExpectedManifestSha256 = '3f6e67b3b775ff75df826a96c633cfa5db521d214ec1301e0b8e69ad85d42731'
+$PayloadCommit = 'bbcf4f78720ca236c16e0fd93c82fd422b0547a6'
+$ExpectedManifestSha256 = '37112269c6ad57a7892aa3a5113272382bce40dfb30b8f54566e4750126ec936'
 $RawRoot = 'https://raw.githubusercontent.com/' + $Repository + '/' + $PayloadCommit
 
 function Test-Administrator {
@@ -173,7 +173,10 @@ try {
         if ($mode -eq 'vanilla') { $uiArgs += '-Vanilla' }
         elseif ($env:CULLEWIE_AUTO -eq 'all-in') { $uiArgs += '-Auto' }
         Start-Process -FilePath $windowsPowerShell -ArgumentList $uiArgs -WindowStyle Hidden
-        Write-Host 'The setup window is open. You can close this PowerShell window.' -ForegroundColor Green
+        Write-Host 'The setup window is open. This PowerShell window closes now.' -ForegroundColor Green
+        # the window is all the user needs from here: this console closes itself (only when the window started)
+        Start-Sleep -Seconds 2
+        [Environment]::Exit(0)
     }
     else {
     $launchArgs = @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $launcher, '-Mode', $mode)
