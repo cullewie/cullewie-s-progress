@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param()
 
 & {
@@ -6,8 +6,8 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $previousSecurityProtocol = [Net.ServicePointManager]::SecurityProtocol
 $Repository = 'cullewie/cullewie-s-progress'
-$PayloadCommit = '5aecce83c48a524968462f3e150c81e3d5f2bf5a'
-$ExpectedManifestSha256 = 'ff49fa43bf5f33a008c48e35903082b5562152c451449614381b3af04b63f9f7'
+$PayloadCommit = '49c41e5655a55f89123ac8f3c9fa632c10c40d4b'
+$ExpectedManifestSha256 = 'fe915e15c7063d52d2a4ad6e15bacac355743058e22d6eba5bafeaeb8d53290a'
 $RawRoot = 'https://raw.githubusercontent.com/' + $Repository + '/' + $PayloadCommit
 
 function Test-Administrator {
@@ -162,12 +162,11 @@ try {
     $mode = if ($env:CULLEWIE_MODE -in 'guided', 'live', 'vanilla') { $env:CULLEWIE_MODE } else { 'full' }
     Write-Host "Starting: $mode" -ForegroundColor Cyan
     # CULLEWIE_APPS=store or xbox keeps Microsoft Store (and Xbox, Game Pass) working; unset: full mode asks, live mode = off
-    # the plain command opens the window (UI.ps1): mode choice, progress, the last question; CULLEWIE_MODE=vanilla
+    # the plain command opens the window (Web.ps1): mode choice, progress, the last question; CULLEWIE_MODE=vanilla
     # opens the window too and starts Vanilla Mode by itself; the other CULLEWIE_MODE values and CULLEWIE_APPS keep
     # the console
-    $uiScript = Join-Path $activePath 'UI.ps1'
-    # CULLEWIE_AUTO=all-in (set by another tool, for example one that left an extra setup script): the window starts
-    # All-in by itself, without the mode screen
+    $uiScript = Join-Path $activePath 'Web.ps1'
+    # CULLEWIE_AUTO=all-in: the window starts All-in by itself, without the mode screen
     $uiMode = (-not $env:CULLEWIE_MODE -or $mode -eq 'vanilla') -and -not $env:CULLEWIE_APPS
     if ($uiMode -and (Test-Path -LiteralPath $uiScript -PathType Leaf)) {
         $uiArgs = @('-NoLogo', '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$uiScript`"")
