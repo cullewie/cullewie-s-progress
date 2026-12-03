@@ -33,7 +33,7 @@ if ($LASTEXITCODE -ne 0) { cmd /c "powercfg /duplicatescheme 381b4222-f694-41f0-
 if ($LASTEXITCODE -ne 0) { Write-Host 'Power plan: could not create CULLEWIE999.' -ForegroundColor Red; exit 1 }
 $intel = [bool](Get-CimInstance Win32_Processor | Where-Object { $_.Manufacturer -match 'Intel' })
 $vendor = if ($intel) { 'Intel' } else { 'AMD' }
-cmd /c "powercfg /changename 99999999-9999-9999-9999-999999999999 `"CULLEWIE999`" `"Dusuk gecikme ve performans icin: FPSHEAVEN2026 $vendor ayarlari; uyku ve ekran kapanmasi kapali.`" >nul 2>&1"
+powercfg /changename 99999999-9999-9999-9999-999999999999 'CULLEWIE999' ('D' + [char]0xFC + [char]0x15F + 'k gecikme ve performans i' + [char]0xE7 + 'in') | Out-Null
 # every AC (plugged in) and DC (battery) value of the plan, hidden settings included:
 # subgroup, setting, AC, DC. Settings this PC does not have are skipped by powercfg.
 $plan = @"
@@ -611,7 +611,7 @@ powercfg /setacvalueindex scheme_current sub_none consolelock 0 2>$null
 cmd /c "powercfg /SETACTIVE 99999999-9999-9999-9999-999999999999 >nul 2>&1"
 # no Power Options window: a window opened in the middle of All-in took focus, and clicks in it got in the way of the
 # next steps. The active plan goes to the log instead.
-Write-Host "Power plan: $((powercfg /getactivescheme) -join ' ') - FPSHEAVEN2026 $vendor values"
+Write-Host "Power plan: $((powercfg /getactivescheme) -join ' ') - $vendor values"
 
 exit
 
