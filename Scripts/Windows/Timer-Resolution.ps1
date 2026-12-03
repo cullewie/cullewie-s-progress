@@ -30,9 +30,9 @@ using System.Management;
 using System.Threading;
 using System.Diagnostics;
 [assembly: AssemblyVersion("2.1")]
-[assembly: AssemblyProduct("Set Timer Resolution service")]
-[assembly: AssemblyTitle("Timer Resolution 0.5 ms (cullewie)")]
-[assembly: AssemblyCompany("cullewie-s-progress")]
+[assembly: AssemblyProduct("cullewie's Timer Resolution")]
+[assembly: AssemblyTitle("cullewie's Timer Resolution")]
+[assembly: AssemblyCompany("cullewie")]
 namespace WindowsService
 {
     class WindowsService : ServiceBase
@@ -207,7 +207,7 @@ namespace WindowsService
             serviceProcessInstaller.Account = ServiceAccount.LocalSystem;
             serviceProcessInstaller.Username = null;
             serviceProcessInstaller.Password = null;
-            serviceInstaller.DisplayName = "Set Timer Resolution Service";
+            serviceInstaller.DisplayName = "cullewie's Timer Resolution";
             serviceInstaller.StartType = ServiceStartMode.Automatic;
             serviceInstaller.ServiceName = "STR";
             this.Installers.Add(serviceProcessInstaller);
@@ -275,6 +275,9 @@ foreach ($f in $frames) {
 }
 foreach ($f in $frames) { $bw.Write([byte[]]$f[1]) }
 [IO.File]::WriteAllBytes($iconPath, $ico.ToArray())
+# the cullewie logo, the same as the windows' icon, when this copy has it; the drawn stopwatch above is only the fallback
+$logo = Join-Path $PSScriptRoot '..\App\web\cullewie.ico'
+if (Test-Path -LiteralPath $logo) { Copy-Item -LiteralPath $logo -Destination $iconPath -Force }
 
 # compile and create service
 Remove-Item "$env:SystemDrive\Windows\SetTimerResolutionService.exe" -Force -ErrorAction SilentlyContinue
@@ -289,8 +292,9 @@ if ($csc.ExitCode -ne 0 -or -not (Test-Path "$env:SystemDrive\Windows\SetTimerRe
 Remove-Item "$env:SystemDrive\Windows\SetTimerResolutionService.cs" -ErrorAction SilentlyContinue | Out-Null
 
 # install and start service
-New-Service -Name "Set Timer Resolution Service" -BinaryPathName "$env:SystemDrive\Windows\SetTimerResolutionService.exe" -ErrorAction SilentlyContinue | Out-Null
-sc.exe description "Set Timer Resolution Service" "Keeps the Windows timer at its finest step (0.5 ms) for smoother frame pacing in games. Installed by cullewie-s-progress." | Out-Null
+# the name stays (other steps and Vanilla Mode find the service by it); what Task Manager and Services show is cullewie's
+New-Service -Name "Set Timer Resolution Service" -DisplayName "cullewie's Timer Resolution" -BinaryPathName "$env:SystemDrive\Windows\SetTimerResolutionService.exe" -ErrorAction SilentlyContinue | Out-Null
+sc.exe description "Set Timer Resolution Service" "Keeps the Windows timer at its finest step (0.5 ms) for smoother frame pacing in games. Installed by cullewie's progress." | Out-Null
 Set-Service -Name "Set Timer Resolution Service" -StartupType Auto -ErrorAction SilentlyContinue | Out-Null
 Set-Service -Name "Set Timer Resolution Service" -Status Running -ErrorAction SilentlyContinue | Out-Null
 
