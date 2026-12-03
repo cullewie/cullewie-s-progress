@@ -208,8 +208,8 @@ function Invoke-Display($d) {
     }
     $script:EkReadBack = Read-EkState
     $script:DisplayNote = if ($problems.Count) { ($problems -join ' ') + ' Ekran sayfasından yeniden deneyebilirsin.' } else { '' }
-    if ($scaling) { Send-Page @{ type = 'displayDone'; confirm = $true } }
-    else { $script:EkSaved = $script:EkReadBack; Send-Summary }
+    # the new settings stay as applied: no keep-or-undo question (the user does not want one)
+    $script:EkSaved = $script:EkReadBack; Send-Summary
 }
 function Send-Summary {
     $script:DoneShown = $true
@@ -315,7 +315,7 @@ $wv.Add_CoreWebView2InitializationCompleted({ param($s, $e)
             switch ($msg.cmd) {
                 'hello' { Send-Init }
                 'start' { if (-not $Demo) { Start-Setup ([string]$msg.mode) } }
-                'display' { if ($TestLogs) { Invoke-Later { Send-Page @{ type = 'displayDone'; confirm = $true } } 1500 } elseif (-not $Demo) { Invoke-Display $msg } }
+                'display' { if ($TestLogs) { Invoke-Later { Send-Summary } 1500 } elseif (-not $Demo) { Invoke-Display $msg } }
                 'displayKeep' { if ($script:EkReadBack) { $script:EkSaved = $script:EkReadBack }; Send-Summary }
                 'displayUndo' { if (-not $TestLogs) { Undo-EkScaling }; $script:EkSaved = Read-EkState; Send-Summary }
                 'finish' { Complete-Setup }
