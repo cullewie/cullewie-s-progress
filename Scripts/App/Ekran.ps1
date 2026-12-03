@@ -14,7 +14,7 @@ $script:PageXaml['Ekran'] = @'
         <Grid x:Name="PageEkran" Margin="8,0,26,18" Visibility="Collapsed">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <StackPanel Margin="2,4,0,16">
-            <TextBlock Text="Ekran" Style="{StaticResource PageTitle}"/>
+            <TextBlock x:Name="EkTitle" Text="Ekran" Style="{StaticResource PageTitle}"/>
             <TextBlock x:Name="EkMonitor" Text="NVIDIA Denetim Masası'nın ekran ayarları, sürücüye yazılıp geri okunarak." Style="{StaticResource PageSub}"/>
           </StackPanel>
           <TextBlock x:Name="EkLoading" Grid.Row="1" Text="Sürücüden okunuyor…" Foreground="#7A8087" Margin="2,0,0,0"/>
@@ -59,13 +59,13 @@ $script:PageXaml['Ekran'] = @'
               <Grid Margin="0,18,0,0">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="2,0,14,0">
-                  <TextBlock Text="Ölçeklemeyi yapan" Foreground="#E3E6E9"/>
+                  <TextBlock Text="Ölçeklemeyi kim yapıyor?" Foreground="#E3E6E9"/>
                   <TextBlock x:Name="EkWhoHint" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
                 </StackPanel>
                 <Border Grid.Column="1" CornerRadius="17" Background="#40000000" BorderBrush="{StaticResource GlassRim}" BorderThickness="1" Padding="3" VerticalAlignment="Center">
                   <StackPanel Orientation="Horizontal">
-                    <RadioButton x:Name="EkWGpu" Style="{StaticResource Seg}" GroupName="ekwho" Content="GPU"/>
-                    <RadioButton x:Name="EkWDisp" Style="{StaticResource Seg}" GroupName="ekwho" Content="Ekran"/>
+                    <RadioButton x:Name="EkWGpu" Style="{StaticResource Seg}" GroupName="ekwho" Content="Ekran kartı"/>
+                    <RadioButton x:Name="EkWDisp" Style="{StaticResource Seg}" GroupName="ekwho" Content="Monitör"/>
                   </StackPanel>
                 </Border>
               </Grid>
@@ -83,6 +83,7 @@ $script:PageXaml['Ekran'] = @'
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button x:Name="EkRevert" Style="{StaticResource Ghost}" Content="Geri al" Margin="0,0,6,0"/>
                 <Button x:Name="EkApply" Style="{StaticResource Primary}" Content="Uygula"/>
+                <Button x:Name="EkDone" Style="{StaticResource RimGo}" Content="Devam" Margin="8,0,0,0" MinWidth="110" Visibility="Collapsed"/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Ellipse x:Name="EkDirtyDot" Width="7" Height="7" Fill="#78C6F0" Margin="2,0,9,0" VerticalAlignment="Center"/>
@@ -343,9 +344,9 @@ function Update-EkState {
             'Görüntü tüm ekranı doldurur; 4:3 oyunlar yatayda gerilir.',
             'Görüntü gerçek boyutunda ortada durur, çevresi siyah kalır.',
             'Görüntüyü yalnızca tam katlarla büyütür; sığmayan kısım siyah kalır.')[$mode] }
-    $ui.EkWhoHint.Text = if ($mode -eq 3) { 'Tamsayı ölçeklemeyi yalnızca GPU yapabilir.' }
-        elseif ($who -eq 'Ekran') { 'Monitör ölçekler. Monitör o çözünürlüğü almıyorsa sürücü yine GPU ile ölçekler.' }
-        else { 'Ekran kartı ölçekler; sonuç her monitörde aynıdır.' }
+    $ui.EkWhoHint.Text = if ($mode -eq 3) { 'Tamsayı ölçeklemeyi yalnızca ekran kartı yapabilir.' }
+        elseif ($who -eq 'Ekran') { 'Görüntüyü monitör kendi ölçekler.' }
+        else { 'Görüntüyü ekran kartı ölçekler; sonuç her monitörde aynıdır.' }
     $w = Get-EkWanted; $n = 0
     foreach ($k in 'Mode', 'Who', 'Override', 'B', 'C', 'G', 'V') { if (Test-EkDiff $w $script:EkSaved $k) { $n++ } }
     if ($n -eq 0) {
@@ -373,7 +374,7 @@ function Set-EkAvailability {
     foreach ($k in 'B', 'C', 'G') { $script:EkRows[$k].Border.IsEnabled = $script:EkHas.Color; $script:EkRows[$k].Border.Opacity = $(if ($script:EkHas.Color) { 1 } else { 0.4 }) }
     $script:EkRows.V.Border.IsEnabled = $script:EkHas.Vibrance; $script:EkRows.V.Border.Opacity = $(if ($script:EkHas.Vibrance) { 1 } else { 0.4 })
     if (-not $script:EkHas.Color) {
-        $ui.EkColorHint.Text = 'Aydınlık, kontrast ve gama, NVIDIA Denetim Masası bu bilgisayarda bir kez renk ayarı kaydedince açılır (Ekran > Masaüstü renk ayarlarını yap > Uygula).'
+        $ui.EkColorHint.Text = 'Aydınlık, kontrast ve gama, NVIDIA Denetim Masası''nda bir kez renk ayarı kaydedilince açılır: Ekran > Masaüstü renk ayarlarını yap > Uygula.'
         $ui.EkColorHint.Visibility = 'Visible'
     }
 }
@@ -525,6 +526,7 @@ function Initialize-Ekran {
     $ui.EkStepsClose.Add_Click({ $ui.EkSheet.Visibility = 'Collapsed' })
     $ui.EkApply.Add_Click({
         if (Test-SetupBusy) { return }
+        if ($Demo) { Show-Toast 'Önizleme: hiçbir ayar yazılmadı'; return }
         $script:EkWant = Get-EkWanted
         # only a new mode or scaler changes the picture now, so only that asks "Görüntü düzgün mü?"
         $script:EkScalingChanged = Test-EkScalingChanged $script:EkWant

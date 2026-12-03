@@ -1,5 +1,5 @@
 ﻿# The app's Kayıtlar page (dot-sourced by UI.ps1): every setup run (C:\ProgramData\Cullewie\Logs\<time>-<mode>: steps.log
-# and one NN-<step>.log per step) and every apps install (C:\ProgramData\Cullewie\Apps\install-<time>.log, a transcript).
+# and one NN-<step>.log per step).
 # Only reads.
 
 $script:PageXaml['Kayitlar'] = @'
@@ -12,7 +12,7 @@ $script:PageXaml['Kayitlar'] = @'
             </StackPanel>
             <StackPanel>
               <TextBlock Text="Kayıtlar" Style="{StaticResource PageTitle}"/>
-              <TextBlock Text="Her kurulumun ve uygulama kurulumunun adımları, çıktılarıyla." Style="{StaticResource PageSub}"/>
+              <TextBlock Text="Her kurulumun adımları, çıktılarıyla." Style="{StaticResource PageSub}"/>
             </StackPanel>
           </DockPanel>
           <Grid Grid.Row="1">
@@ -47,32 +47,6 @@ $script:PageXaml['Kayitlar'] = @'
         </Grid>
 '@
 
-$KtAppsRoot = Join-Path $env:ProgramData 'Cullewie\Apps'
-
-# the apps installs: one transcript each, its rows are the ##step lines
-function Get-AppsLogs {
-    if (-not (Test-Path -LiteralPath $KtAppsRoot)) { return @() }
-    @(Get-ChildItem -LiteralPath $KtAppsRoot -Filter 'install-*.log' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object {
-        $start = [datetime]::MinValue
-        if (-not [datetime]::TryParseExact(($_.BaseName -replace '^install-', ''), 'yyyyMMdd-HHmmss', $inv, 'None', [ref]$start)) { return }
-        $text = Read-Shared $_.FullName
-        $steps = @([regex]::Matches($text, '(?m)^##step\t(.+?)\t(PASS|FAIL|INFO)\s*$') | ForEach-Object { [pscustomobject]@{ Name = $_.Groups[1].Value; Result = $_.Groups[2].Value } })
-        $fails = @($steps | Where-Object Result -eq 'FAIL').Count
-        [pscustomobject]@{ Kind = 'apps'; Path = $_.FullName; Start = $start; Steps = $steps; Text = $text
-                           Chip = $(if ($fails) { 'fail' } elseif ($text -match 'Windows PowerShell transcript end') { 'ok' } else { 'part' })
-                           Result = $(if ($fails) { "$fails hata" } elseif ($text -match 'Windows PowerShell transcript end') { 'tamamlandı' } else { 'yarım kaldı' }) }
-    })
-}
-# the transcript without PowerShell's header and footer blocks
-function Get-TranscriptBody([string]$Text) {
-    $lines = @($Text -split "`r?`n")
-    $marks = @(for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^\*{10,}$') { $i } })
-    $from = if ($marks.Count -ge 2) { $marks[1] + 1 } else { 0 }
-    $to = if ($marks.Count -ge 3) { $marks[2] - 1 } else { $lines.Count - 1 }
-    if ($to -lt $from) { return '' }
-    (($lines[$from..$to] | Where-Object { $_ -notmatch '^##step' }) -join "`r`n").Trim()
-}
-
 function New-KtListItem([string]$Title, [string]$Sub, [string]$ChipText, [string]$ChipKind, $Tag) {
     $item = New-Object Windows.Controls.ListBoxItem
     $g = New-Object Windows.Controls.DockPanel
@@ -91,21 +65,14 @@ function Update-Kayitlar {
     $script:OpenRun = $null
     $entries = @()
     foreach ($r in (Get-Runs)) { $entries += [pscustomobject]@{ Key = $r.Dir; Kind = 'run'; Start = $r.Start; Data = $r } }
-    foreach ($a in (Get-AppsLogs)) { $entries += [pscustomobject]@{ Key = $a.Path; Kind = 'apps'; Start = $a.Start; Data = $a } }
     $entries = @($entries | Sort-Object Start -Descending)
     $ui.KtRuns.Items.Clear()
     $pick = $null
     foreach ($e in $entries) {
-        if ($e.Kind -eq 'run') {
-            $r = $e.Data
-            $item = New-KtListItem (Format-When $r.Start) "$($r.Mode) · $($r.Steps) adım" $r.Result $r.Kind $e
-        }
-        else {
-            $a = $e.Data
-            $item = New-KtListItem (Format-When $a.Start) "Uygulamalar · $(@($a.Steps).Count)" $a.Result $a.Chip $e
-        }
+        $r = $e.Data
+        $item = New-KtListItem (Format-When $r.Start) "$($r.Mode) · $($r.Steps) adım" $r.Result $r.Kind $e
         [void]$ui.KtRuns.Items.Add($item)
-        if (-not $pick -and ($e.Key -eq $keep -or ($keep -eq 'apps' -and $e.Kind -eq 'apps'))) { $pick = $item }
+        if (-not $pick -and $e.Key -eq $keep) { $pick = $item }
     }
     $has = $entries.Count -gt 0
     $ui.KtEmpty.Visibility = if ($has) { 'Collapsed' } else { 'Visible' }
@@ -134,16 +101,6 @@ function New-KtStepItem([string]$State, [string]$Label, [string]$When, [string]$
 function Show-KtEntry($Entry) {
     $ui.KtSteps.Items.Clear(); $ui.KtLog.Text = ''; $ui.KtLogName.Text = ''
     if (-not $Entry) { return }
-    if ($Entry.Kind -eq 'apps') {
-        $a = $Entry.Data
-        $ui.KtTitle.Text = 'Uygulama kurulumu'
-        $ui.KtMeta.Text = "$(Format-When $a.Start) · $(Split-Path $a.Path -Leaf)"
-        $ui.KtChip.Content = New-Chip $a.Result $a.Chip
-        foreach ($s in $a.Steps) { [void]$ui.KtSteps.Items.Add((New-KtStepItem $(if ($s.Result -eq 'FAIL') { 'Fail' } else { 'Pass' }) $s.Name '' '' $null)) }
-        $ui.KtLogName.Text = 'ÇIKTI'
-        $ui.KtLog.Text = Get-TranscriptBody $a.Text
-        return
-    }
     $r = $Entry.Data
     $ui.KtTitle.Text = "$($r.Mode) kurulumu"
     $first = $null; $last = $null
@@ -193,7 +150,6 @@ function Initialize-Kayitlar {
     $ui.KtFolder.Add_Click({
         $e = if ($ui.KtRuns.SelectedItem) { $ui.KtRuns.SelectedItem.Tag } else { $null }
         if (-not $e) { Open-Folder $script:LogRoot }
-        elseif ($e.Kind -eq 'apps') { Open-Folder $KtAppsRoot }
         else { Open-Folder $e.Key }
     })
 }
