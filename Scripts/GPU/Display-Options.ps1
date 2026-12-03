@@ -1,4 +1,4 @@
-# Display options, last step of the setup:
+﻿# Display options, last step of the setup:
 #   scaling on the display (no GPU scaling: a lower resolution goes to the monitor as it is and the monitor scales it,
 #   as its own Aspect Ratio setting says): always set, no question, a note is printed
 #   digital vibrance (NVIDIA) / saturation (AMD): asked
@@ -194,7 +194,7 @@ if (-not $PSBoundParameters.ContainsKey('Level')) {
     else { $Level = '' }
 }
 $percent = -1
-# none: the window asks later (UI.ps1 -Done); nothing to set now
+# none: the window asks later (Web.ps1 -Done); nothing to set now
 if ("$Level".Trim() -and "$Level".Trim() -ne 'none') {
     if ("$Level".Trim() -notmatch '^\d{1,3}$') { Write-Host "Not a number: $Level. Digital Vibrance / Color Saturation left as is." -ForegroundColor Yellow }
     else {
