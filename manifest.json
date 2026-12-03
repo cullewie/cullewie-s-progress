@@ -72,8 +72,8 @@
                   },
                   {
                       "path":  "Scripts/Windows/Timer-Resolution.ps1",
-                      "size":  15228,
-                      "sha256":  "c23dae17aaf4ad3d43be2781ce78fc751b6dd9b122973fa43caed9dde74b70f4",
+                      "size":  15650,
+                      "sha256":  "a5a2e9c1bccd9265147f0a49214e2d3dac5dfde73fec753318fbb0fb503a78e6",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
