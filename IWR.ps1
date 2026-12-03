@@ -6,8 +6,8 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $previousSecurityProtocol = [Net.ServicePointManager]::SecurityProtocol
 $Repository = 'cullewie/cullewie-s-progress'
-$PayloadCommit = '10a563711159d9e9089ca60b2ded379fd605532d'
-$ExpectedManifestSha256 = '1a39b3c09635c6df29ee14d361aea0c511c506af524eb513023c0e6537e34d44'
+$PayloadCommit = '8270f75761fd358cfb92bf035ab3cc54d75dabae'
+$ExpectedManifestSha256 = '58b13972554b18bc1f67d97d115d8749b8f15e3c4d5d9d311a54f8901e78a3d3'
 $RawRoot = 'https://raw.githubusercontent.com/' + $Repository + '/' + $PayloadCommit
 
 function Test-Administrator {
