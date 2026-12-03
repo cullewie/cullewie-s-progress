@@ -22,16 +22,15 @@ Bir pencere açılır. Bir mod seç ve **Başlat**'a bas. Pencere her adımı ve
 
 ## Uygulama
 
-Kurulumun penceresi aynı zamanda bir uygulamadır. İlk açılışta Başlat menüsüne **cullewie** eklenir; yönetici olarak açılır. Soldaki menüde beş sayfa var:
+Kurulum kendi penceresinde adım adım ilerler: önce kontroller, sonra bilgisayarın ve mod seçimi, ardından her adım tek tek. Sonunda neyin değiştiği özetlenir.
 
-- **Kurulum:** mod seçimi ve kurulumun adımları.
+Pencere aynı zamanda bir uygulamadır. İlk kurulumdan sonra Başlat menüsüne **cullewie** eklenir; yönetici olarak açılır ve şu sayfaları gösterir:
+
 - **Sistem:** bilgisayarın donanımı ve kurulumun yaptığı ayarların şu anki hali: güç planı, Timer Resolution, Windows Update, Microsoft Store, Xbox, Defender, dijital canlılık, saydamlık.
-- **Ekran (NVIDIA):** NVIDIA Denetim Masası'nın ekran sayfalarının yerine. Ölçekleme modu, ölçeklemeyi yapan taraf (GPU / ekran), aydınlık, kontrast, gama ve dijital canlılık. Her değişiklik sürücüden geri okunup doğrulanır. Ölçekleme değişince 15 saniye içinde **Koru**'ya basılmazsa eski ayara döner.
-- **Paketler:** [cullewie's apps](https://github.com/cullewie/cullewie-s-apps)'in kurduğu uygulamalar. Kurulu ve en yeni sürümleri gösterir; tek tek ya da hepsini birden kurar ve günceller.
-- **Kayıtlar:** her kurulumun ve uygulama kurulumunun adımları ve her adımın çıktısı.
+- **Ekran (NVIDIA):** NVIDIA Denetim Masası'nın ekran sayfalarının yerine. Ölçekleme modu, ölçeklemeyi yapan taraf (ekran kartı / monitör), aydınlık, kontrast, gama ve dijital canlılık. Her değişiklik sürücüden geri okunup doğrulanır. Ölçekleme değişince 15 saniye içinde **Koru**'ya basılmazsa eski ayara döner.
+- **Kayıtlar:** her kurulumun adımları ve her adımın çıktısı.
 
-Kurulum sürerken Ekran ve Paketler sayfaları değişiklik yapmaz.
-
+Kurulum sürerken Ekran sayfası değişiklik yapmaz.
 ---
 
 Sorun olursa GitHub'da bir *issue* aç ya da X'ten yaz: [@cullewie](https://x.com/cullewie). Lisans: [MIT](LICENSE).

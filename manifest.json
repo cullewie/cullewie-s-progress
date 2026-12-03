@@ -8,16 +8,16 @@
     "files":  [
                   {
                       "path":  "Launcher.ps1",
-                      "size":  44322,
-                      "sha256":  "0f9adef15bcfa1b846183c5c03f470f52b4a10871c10f4f8437855d361305e2f",
+                      "size":  41473,
+                      "sha256":  "f941502edc46861363021255949ed7ba56814772810f859302f86e251dcc905b",
                       "role":  "launcher",
                       "origin":  "project",
                       "derivedFrom":  null
                   },
                   {
                       "path":  "README.md",
-                      "size":  2743,
-                      "sha256":  "bea3e7f1eae6d5170e579ebae6d6ccece7d47941908ecaebc7da73dc795a2097",
+                      "size":  2628,
+                      "sha256":  "e5ad948020e80dd0ca3bfc31ae5dd20f4de64e2b080532e628566e075441f2a0",
                       "role":  "documentation",
                       "origin":  "project",
                       "derivedFrom":  null
@@ -48,8 +48,8 @@
                   },
                   {
                       "path":  "Scripts/Windows/Power-Plan.ps1",
-                      "size":  48235,
-                      "sha256":  "52a0ccf1a38ff715ceaff76f6eccda7b614d2736bc583425ff2ebe414d0539a3",
+                      "size":  48192,
+                      "sha256":  "4a8dc8567403bebe7f5f95ab073991a246fab5ac32c3f6f8dba4a48abd3a53dc",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
@@ -136,8 +136,8 @@
                   },
                   {
                       "path":  "Scripts/GPU/Display-Options.ps1",
-                      "size":  17490,
-                      "sha256":  "07ca34c3ef6974866323421add5590a1bc3056acffdfc45a89731778f135e9ac",
+                      "size":  17494,
+                      "sha256":  "e7a863bd675d286b8294d26127c8219298d79677bf235224d509862186798177",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
@@ -152,8 +152,8 @@
                   },
                   {
                       "path":  "UI.ps1",
-                      "size":  93677,
-                      "sha256":  "1d746a2cb194b5ee2ce9f8d7eddd0a440437c704f7de06bc3ebf906c83288d57",
+                      "size":  155206,
+                      "sha256":  "e84650ac49b24be67ca83d062a6632f8b047ffc101fe5ccd0a4ced97b7d45b2d",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
@@ -168,8 +168,8 @@
                   },
                   {
                       "path":  "Scripts/App/Ekran.ps1",
-                      "size":  39998,
-                      "sha256":  "245b2434af9fbe7678db425e33491af99a52f745ab56a217d89c710dbc4ca4c3",
+                      "size":  40811,
+                      "sha256":  "a347f415514cdce383eb5dedba5c436dc654617fd45dffc41168ce53533c1015",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
@@ -183,17 +183,9 @@
                       "derivedFrom":  null
                   },
                   {
-                      "path":  "Scripts/App/Paketler.ps1",
-                      "size":  21578,
-                      "sha256":  "05ec1d0a68f35e0058b209182dfcf7f0bb7feb4cc3e2a06c175cb1b56a2120dd",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
                       "path":  "Scripts/App/Kayitlar.ps1",
-                      "size":  13394,
-                      "sha256":  "9c60158637bf53dff5b0670e86eb02422d8ac86ab4d32be58b0d458f58288e98",
+                      "size":  10518,
+                      "sha256":  "4e3ba0c16f2ac292a8b5379ec42e0b2c9a9a48928b74146007cc5f73d2735646",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
@@ -204,6 +196,78 @@
                       "sha256":  "2f70d4ebd10d80d00c8b2172dba8310d753cceb899a22305d084ab4d73c7ef47",
                       "role":  "source",
                       "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Web.ps1",
+                      "size":  21558,
+                      "sha256":  "08def4ab25b7d3f27aedd27f68211a121fd4b681c52e66e6727d22b91f22160f",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/Core.ps1",
+                      "size":  17809,
+                      "sha256":  "73717918572e4623675b89891e8258a14deffd9cb7c2bad1a4a75a268a2e27dd",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/Fx.cs",
+                      "size":  20433,
+                      "sha256":  "4d7944191653e862bdb1ba125a93e2838077a2b4673dc9349d36a04ef9f0d949",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/web/index.html",
+                      "size":  180264,
+                      "sha256":  "a8aa4a10940b2adde58b314422763131dc59795e60ee903b17dd9f296c7474c6",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/web/bridge.js",
+                      "size":  10343,
+                      "sha256":  "f3648d6cf36fb047fa7fc91215f68cbdf57c54c2edbf35083a83d83d260b97e9",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/web/cullewie.ico",
+                      "size":  138226,
+                      "sha256":  "6bae5d15aac80155d6bef34b26967976b39fe7794211226edb95a3aba5cd13ac",
+                      "role":  "source",
+                      "origin":  "project",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/WebView2/Microsoft.Web.WebView2.Core.dll",
+                      "size":  703328,
+                      "sha256":  "43319abb99f77a74cc7e05c987e8e3dc9029bfd95bb2bbb9eef61c4976998313",
+                      "role":  "source",
+                      "origin":  "microsoft",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/WebView2/Microsoft.Web.WebView2.Wpf.dll",
+                      "size":  86368,
+                      "sha256":  "bacbc2252b260d20329b8bedc09390e61df21b7e8aef3fc1411862d86ddbae03",
+                      "role":  "source",
+                      "origin":  "microsoft",
+                      "derivedFrom":  null
+                  },
+                  {
+                      "path":  "Scripts/App/WebView2/WebView2Loader.dll",
+                      "size":  195424,
+                      "sha256":  "37996d81f0f3a13e93549f74f722fce25d70b00e93e4a470c34b75d7231bfd1d",
+                      "role":  "source",
+                      "origin":  "microsoft",
                       "derivedFrom":  null
                   }
               ],
