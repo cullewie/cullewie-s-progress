@@ -16,8 +16,8 @@
                   },
                   {
                       "path":  "README.md",
-                      "size":  2628,
-                      "sha256":  "e5ad948020e80dd0ca3bfc31ae5dd20f4de64e2b080532e628566e075441f2a0",
+                      "size":  2186,
+                      "sha256":  "a3b905e8489b5689ed05182df146c1b7fdd409ecb5569c5888aada12ba838b22",
                       "role":  "documentation",
                       "origin":  "project",
                       "derivedFrom":  null
