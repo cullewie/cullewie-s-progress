@@ -6,9 +6,10 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $previousSecurityProtocol = [Net.ServicePointManager]::SecurityProtocol
 $Repository = 'cullewie/cullewie-s-progress'
-$PayloadCommit = '8270f75761fd358cfb92bf035ab3cc54d75dabae'
-$ExpectedManifestSha256 = '58b13972554b18bc1f67d97d115d8749b8f15e3c4d5d9d311a54f8901e78a3d3'
-$RawRoot = 'https://raw.githubusercontent.com/' + $Repository + '/' + $PayloadCommit
+$PayloadCommit = '776c2354e1d999fcd94a9037b28d9ba3cdb24c7f'
+$ExpectedManifestSha256 = '18aea692b3ead97e19edec7f90f068cdef6705e5c9f1dba7155fee39b8b2aacb'
+# the setup's files live in the repo's src folder; the manifest's paths are relative to it (the release folder's layout)
+$RawRoot = 'https://raw.githubusercontent.com/' + $Repository + '/' + $PayloadCommit + '/src'
 
 function Test-Administrator {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
