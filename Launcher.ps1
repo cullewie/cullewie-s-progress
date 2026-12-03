@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     # full: the full automatic setup. guided: DDU and NVIDIA driver only, no restart (for testing on a running PC).
     # live: every step in normal Windows, no safe mode and no restart (no DDU, no Defender, no questions); restart later.
@@ -8,10 +8,8 @@ param(
     [switch]$ResumeFullSetup,
     # store / xbox: keep Microsoft Store (and Xbox, Game Pass) working; full mode asks when this is empty, live mode never asks
     [string]$Apps = '',
-    # started by UI.ps1: no questions in the console (the window asks), restarts reopen the window instead of a console
-    [switch]$Ui,
-    # started by the window after the last restart: runs the extra setup script another tool left (see Invoke-AfterSetup)
-    [switch]$AfterSetup
+    # started by Web.ps1 (the window): no questions in the console (the window asks), restarts reopen the window instead of a console
+    [switch]$Ui
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -83,7 +81,7 @@ function Invoke-ChildScript {
         $stepLog = if ($script:TestLogOn) { Get-TestStepLog $Tool.Name } else { $null }   # TESTLOG
         if ($stepLog) { try { [IO.File]::WriteAllText($stepLog, '') } catch { $stepLog = $null } }   # TESTLOG: a log that cannot be written means no log, never a broken step
         $stepWatch = [Diagnostics.Stopwatch]::StartNew()   # TESTLOG
-        if ($stepLog -and $script:CaptureChildOutput) {   # TESTLOG: read the child's lines as UTF-8 (Turkish titles arrived garbled otherwise), as Extra setup does
+        if ($stepLog -and $script:CaptureChildOutput) {   # TESTLOG: read the child's lines as UTF-8 (Turkish titles arrived garbled otherwise), like the window does
             $previousEncoding = [Console]::OutputEncoding
             try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
             try { & $script:PowerShellExe @childArguments | ForEach-Object { try { [IO.File]::AppendAllText($stepLog, "$_`r`n") } catch { }; $_ } | Out-Host }
@@ -277,7 +275,7 @@ function Invoke-UpdatesFirst([string]$Level) {
     }
     Set-Content -LiteralPath $script:UpdatesRounds -Value ($round + 1)
     $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-    $uiScript = Join-Path $script:RepoRoot 'UI.ps1'
+    $uiScript = Join-Path $script:RepoRoot 'Web.ps1'
     $taskArgument = if ($Ui) { "-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$uiScript`" -Continue" }
                     else { "-NoLogo -NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Mode full -Apps $Level" }
     $action = New-ScheduledTaskAction -Execute $script:PowerShellExe -Argument $taskArgument
@@ -394,7 +392,7 @@ finally {
 }
 '@).Replace('__TESTLOG__', (Join-Path $script:RepoRoot 'Scripts\TestLog.ps1').Replace("'", "''")),[Text.UTF8Encoding]::new($false))   # TESTLOG: Replace
     $runOnce = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce'
-    $uiScript = Join-Path $script:RepoRoot 'UI.ps1'
+    $uiScript = Join-Path $script:RepoRoot 'Web.ps1'
     # the window runs the safe-mode script first and then shows it; without -Ui a maximized console runs it
     $safeCommand = if ($Ui) { "powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$uiScript`" -SafeScript `"$safeScript`"" }
                    else { "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Maximized -File `"$safeScript`"" }
@@ -515,56 +513,12 @@ function Resume-FullSetup {
     if ($Ui) {
         # after this restart the window opens once more, elevated, for the last question (Digital Vibrance)
         $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-        $doneAction = New-ScheduledTaskAction -Execute $script:PowerShellExe -Argument "-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $script:RepoRoot 'UI.ps1')`" -Done"
+        $doneAction = New-ScheduledTaskAction -Execute $script:PowerShellExe -Argument "-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $script:RepoRoot 'Web.ps1')`" -Done"
         $doneTrigger = New-ScheduledTaskTrigger -AtLogOn -User $user
         $donePrincipal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
         try { Register-ScheduledTask -TaskName 'cullewie-done' -Action $doneAction -Trigger $doneTrigger -Principal $donePrincipal -Force | Out-Null } catch { }
     }
     shutdown -r -t 10
-}
-# a line the extra setup script prints to get its own row in the window: "##step<TAB>name<TAB>PASS|FAIL|INFO"
-# (names starting with Restart are refused: the window counts those as restarts)
-function ConvertFrom-StepLine([string]$Line) {
-    $m = [regex]::Match([string]$Line, '^##step\t([^\t]+)\t(PASS|FAIL|INFO)\s*$')
-    if (-not $m.Success -or $m.Groups[1].Value -like 'Restart*') { return $null }
-    [pscustomobject]@{ Name = $m.Groups[1].Value.Trim(); Result = $m.Groups[2].Value }
-}
-# Extra setup: another tool (for example the owner's own app installer) may leave a script for after the last restart at
-# C:\ProgramData\Cullewie\Work\after-setup.ps1 with its SHA-256 in after-setup.sha256. That folder only administrators
-# and SYSTEM can write. It runs once, as the signed-in administrator, and is deleted afterwards.
-function Invoke-AfterSetup {
-    $file = Join-Path $env:ProgramData 'Cullewie\Work\after-setup.ps1'
-    $hashFile = Join-Path $env:ProgramData 'Cullewie\Work\after-setup.sha256'
-    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return }
-    $watch = [Diagnostics.Stopwatch]::StartNew()
-    $expected = if (Test-Path -LiteralPath $hashFile) { (Get-Content -LiteralPath $hashFile -Raw).Trim() } else { '' }
-    $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
-    $code = 1
-    if ($expected -notmatch '^[0-9a-fA-F]{64}$' -or $actual -ne $expected.ToUpperInvariant()) {
-        Write-Host 'Extra setup script failed its SHA-256 check; it was not run.' -ForegroundColor Red
-    }
-    else {
-        $stepLog = if ($script:TestLogOn) { Get-TestStepLog 'Extra setup' } else { $null }   # TESTLOG
-        if ($stepLog) { try { [IO.File]::WriteAllText($stepLog, '') } catch { $stepLog = $null } }
-        # its lines are read as UTF-8 (Turkish rows arrived garbled otherwise); the script itself writes UTF-8
-        $previousEncoding = [Console]::OutputEncoding
-        try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }
-        & $script:PowerShellExe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $file | ForEach-Object {
-            if ($stepLog) { try { [IO.File]::AppendAllText($stepLog, "$_`r`n") } catch { } }
-            $row = ConvertFrom-StepLine $_
-            if ($row -and $script:TestLogOn) { Write-TestStep $row.Name $row.Result }   # TESTLOG
-            $_
-        } | Out-Host
-        $code = $LASTEXITCODE
-        try { [Console]::OutputEncoding = $previousEncoding } catch { }
-    }
-    if ($script:TestLogOn) { Write-TestStep 'Extra setup' $(if ($code -eq 0) { 'PASS' } else { 'FAIL' }) $code $watch.Elapsed }   # TESTLOG
-    Remove-Item -LiteralPath $file, $hashFile -Force -ErrorAction SilentlyContinue
-    # the installers may turn services back on (2026-11-24: right as the Chrome MSI finished, BITS went from disabled to
-    # automatic and Windows Update to manual), so Services runs once more, after the apps. The restart that ends the
-    # extra setup applies it.
-    $services = $script:Tools | Where-Object { $_.Id -eq 'services' } | Select-Object -First 1
-    Invoke-ChildScript -Tool ([pscustomobject]@{ Id = $services.Id; Name = 'Services Off (after the apps)'; Category = $services.Category; Path = $services.Path; Wrapper = '' }) -Arguments (@('-Live') + @(Get-AppsArguments))
 }
 function Test-PendingReboot {
     # Windows has updates or feature changes waiting for a restart
@@ -631,8 +585,7 @@ if ($osVersion.Major -lt 10 -or $osVersion.Build -lt 22000) {
 }
 Write-Host 'cullewie-s-progress - Windows setup toolkit' -ForegroundColor Cyan
 try {
-    if ($AfterSetup) { Invoke-AfterSetup }
-    elseif ($ResumeFullSetup) { Resume-FullSetup }
+    if ($ResumeFullSetup) { Resume-FullSetup }
     elseif ($Mode -eq 'guided') {
         if ($script:TestLogOn) { [void](Start-TestRun 'guided') }   # TESTLOG
         Start-GuidedNvidiaSetup
