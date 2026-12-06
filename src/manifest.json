@@ -72,8 +72,8 @@
                   },
                   {
                       "path":  "Scripts/Windows/Tweaks.ps1",
-                      "size":  87032,
-                      "sha256":  "89f3026959035ad9410fed06836b13b5382a203199fe4267c5ca6f79f41ef162",
+                      "size":  87408,
+                      "sha256":  "1ea3a92915e93b1264afd1518eaf6b2b401e4dc36f785cee241774729a9cb517",
                       "role":  "source",
                       "origin":  "project",
                       "derivedFrom":  null
