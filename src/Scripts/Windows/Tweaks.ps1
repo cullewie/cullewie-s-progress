@@ -13,7 +13,7 @@
 #  3. Extra settings: Game Bar off, new Start menu, Edge kept (WebView2 draws the Start search box), Notepad, Control
 #     Panel and Settings options, audio Enhancements tab, device and network power saving/wake off (keyboard and mouse
 #     cannot wake the PC), IPv4 only with file sharing/SMB client and server unbound, disk write-cache flushing off
-#     (power loss can cost data), dark theme (the desktop keeps its wallpaper). Where 2 and 3 set the same value, 3 wins.
+#     (power loss can cost data), dark theme with a solid black desktop (no wallpaper). Where 2 and 3 set the same value, 3 wins.
 #     Deliberately aggressive, also: display scaling fixed at 100%, all toast notifications off, Store auto-update and
 #     background apps off, Automatic Maintenance and scheduled defrag/retrim off, app access to the document/picture/
 #     music/video libraries and passkeys denied, Lock and Sleep hidden in the power menu, Alt+Shift layout switching off.
@@ -196,6 +196,30 @@ Get-AppxPackage -AllUsers *Copilot* | Remove-AppxPackage -AllUsers -ErrorAction 
 Get-AppxProvisionedPackage -Online | Where-Object DisplayName -like "*Copilot*" | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null
 cmd /c "reg add `"HKCU\Software\Policies\Microsoft\Windows\WindowsCopilot`" /v `"TurnOffWindowsCopilot`" /t REG_DWORD /d `"1`" /f >nul 2>&1"
 cmd /c "reg add `"HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot`" /v `"TurnOffWindowsCopilot`" /t REG_DWORD /d `"1`" /f >nul 2>&1"
+# Copilot is also a desktop app now, built on Edge: Edge Update installs it on its own a few minutes after the first
+# sign-in (MicrosoftEdgeUpdate.log: "Bundling app={C50565E9-CCCF-44B4-BA15-5AC5C6569197} reason=ecs"), into
+# C:\Program Files (x86)\Microsoft\Copilot. Get-AppxPackage does not see it: its only package is a sparse one for its
+# identity, named Microsoft.MicrosoftOfficeHub. Its own uninstaller removes it without a window; Settings runs it as
+# "copilot_setup.exe --uninstall --mscopilot --channel=stable --system-level --verbose-logging" (exit code 19 = removed).
+$copilotKeys = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Copilot', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Copilot'
+$copilotApp = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Copilot\Application\copilotapp.exe'
+$copilotEntry = $copilotKeys | ForEach-Object { Get-ItemProperty -LiteralPath $_ -ErrorAction SilentlyContinue } | Where-Object { $_.UninstallString } | Select-Object -First 1
+if ($copilotEntry -and $copilotEntry.UninstallString -match '^\s*"([^"]+)"\s*(.*)$' -and (Test-Path -LiteralPath $Matches[1])) {
+    $exe = $Matches[1]; $argList = ($Matches[2] + ' --force-uninstall').Trim()
+    Get-Process -Name 'copilotapp', 'mscopilot' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    $proc = $null
+    try {
+        $proc = Start-Process -FilePath $exe -ArgumentList $argList -WindowStyle Hidden -PassThru -ErrorAction Stop
+        if (-not $proc.WaitForExit(120000)) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
+    } catch { Write-Host "  Copilot uninstaller did not start: $($_.Exception.Message)" }
+    $left = @($copilotKeys | Where-Object { Test-Path -LiteralPath $_ }).Count -or (Test-Path -LiteralPath $copilotApp)
+    if ($left) { Write-Host "  FAIL  Copilot desktop app (still installed, exit $(if ($proc) { $proc.ExitCode }))" -ForegroundColor Red }
+    else { Write-Host '  ok    Copilot desktop app (removed)' -ForegroundColor Green }
+} else { Write-Host '  ok    Copilot desktop app (not installed)' -ForegroundColor DarkGray }
+# the mark the uninstaller leaves for Edge Update, set also when Copilot is not there yet. Not verified: whether Edge
+# Update then skips its first install too.
+# (reg add, not New-Item -Force: that would recreate Edge Update's key without its other values)
+cmd /c "reg add `"HKLM\SOFTWARE\Microsoft\EdgeUpdate`" /v `"IsCopilotStableUninstalled`" /t REG_DWORD /d `"1`" /f /reg:32 >nul 2>&1"
 
 function Set-Reg {
     param($Path, $Name, $Value, $Type = "DWord")
@@ -232,7 +256,7 @@ function Set-AppsUpdatePolicy([string]$PolicyKey = 'HKLM:\SOFTWARE\Policies\Micr
 $appearanceKeys = @(
     '^HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes(\\|$)',
     '^HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize$',
-    '^HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\(Accent|Advanced|VisualEffects)(\\|$)',
+    '^HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\(Accent|Advanced|VisualEffects|Wallpapers)(\\|$)',
     '^HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\DWM$',
     '^HKEY_CURRENT_USER\\Software\\Microsoft\\Lighting$',
     '^HKEY_CURRENT_USER\\Control Panel\\(Desktop|Colors)(\\|$)',
@@ -1591,7 +1615,7 @@ foreach ($bus in 'SCSI', 'NVME') {
     }
 }
 
-# the desktop keeps its wallpaper; no solid black background
+# the desktop: no wallpaper, solid black (BackgroundType 1 = solid colour, as Settings sets it)
 Write-Host 'Theme: black'
 Import-Reg 'blacktheme' @'
 Windows Registry Editor Version 5.00
@@ -1615,7 +1639,26 @@ Windows Registry Editor Version 5.00
 "AccentColor"=dword:ff191919
 "ColorizationColor"=dword:c4191919
 "ColorizationAfterglow"=dword:c4191919
+
+[HKEY_CURRENT_USER\Control Panel\Desktop]
+"Wallpaper"=""
+
+[HKEY_CURRENT_USER\Control Panel\Colors]
+"Background"="0 0 0"
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers]
+"BackgroundType"=dword:00000001
 '@
+# now too, not only from the next sign-in: desktop colour black (COLOR_DESKTOP = 1), then no wallpaper
+# (SPI_SETDESKWALLPAPER = 20, written to the profile and announced: SPIF_UPDATEINIFILE | SPIF_SENDCHANGE = 3)
+try {
+    Add-Type -Namespace Cullewie -Name Desktop -ErrorAction Stop -MemberDefinition @'
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool SystemParametersInfo(int action, int param, string value, int flags);
+[DllImport("user32.dll")] public static extern bool SetSysColors(int count, int[] elements, int[] colors);
+'@
+    [Cullewie.Desktop]::SetSysColors(1, [int[]]@(1), [int[]]@(0)) | Out-Null
+    [Cullewie.Desktop]::SystemParametersInfo(20, 0, '', 3) | Out-Null
+} catch { Write-Host "  desktop not changed now (next sign-in): $($_.Exception.Message)" }
 
 Write-Host "Done.`n"
 if ($Apps -eq 'off') {

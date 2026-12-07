@@ -1,4 +1,6 @@
-﻿# cullewie's progress: the setup window. WebView2 (the Edge engine in Windows 11) draws Scripts\App\web\index.html,
+﻿# cullewie's progress: the setup window. The mode is chosen on the pc screen (Vanilla / All-in). When cullewie's apps is
+# installed (C:\ProgramData\Cullewie\Apps\Apps.ps1), its window installs the apps at the end, before the summary.
+# WebView2 (the Edge engine in Windows 11) draws Scripts\App\web\index.html,
 # built from the design preview, so the window looks exactly like it. This script does the real work and tells the
 # page what happens; the page tells this script what the user picked (postMessage, JSON both ways).
 # The setup itself is Launcher.ps1 -Ui, started as a hidden process; this window follows its run log
@@ -8,13 +10,15 @@
 #   -SafeScript <path>   safe mode: runs the safe-mode script FIRST, then shows its progress (a window that fails to
 #                        open can never keep the PC in safe mode)
 #   -Done                one-time logon task after the last restart: the display step, then the summary
+#   -Display             only the display step, from cullewie's apps (its Ekran ayarları button): the settings go to
+#                        the driver, then the window closes
 #   -Auto                starts All-in without the mode screen (CULLEWIE_AUTO=all-in)
 #   -Vanilla             starts Vanilla Mode without the mode screen (CULLEWIE_MODE=vanilla)
 #   -Continue            logon task after a Windows Update restart: starts the full setup again in the saved mode
 #   -Demo                the page plays the setup through by itself; nothing is started or written
 #   -TestLogs <folder>   tests: follows the run log in that folder; a sleeping process stands in for the Launcher
 param([switch]$Resume, [string]$SafeScript = '', [switch]$Done, [switch]$Auto, [switch]$Vanilla, [switch]$Continue, [switch]$Demo,
-      [string]$Folder = '', [string]$TestLogs = '')
+      [switch]$Display, [string]$Folder = '', [string]$TestLogs = '')
 
 $ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
 $script:Worker = $null
@@ -208,15 +212,84 @@ function Invoke-Display($d) {
         try { if ([NvPanel]::SetVibrance([int]$w.V) -ne 0) { $problems += 'Dijital canlılık ayarlanamadı.' } else { Save-EkVibranceTask ([int]$w.V) } } catch { $problems += 'Dijital canlılık ayarlanamadı.' }
     }
     $script:EkReadBack = Read-EkState
-    $script:DisplayNote = if ($problems.Count) { ($problems -join ' ') + ' Ekran sayfasından yeniden deneyebilirsin.' } else { '' }
+    $script:DisplayNote = if ($problems.Count) { ($problems -join ' ') + " cullewie's apps'teki Ekran ayarları ile yeniden deneyebilirsin." } else { '' }
     # the new settings stay as applied: no keep-or-undo question (the user does not want one)
-    $script:EkSaved = $script:EkReadBack; Send-Summary
+    $script:EkSaved = $script:EkReadBack
+    # -Display: nothing comes after it; a problem is said in a box, then the window closes
+    if ($Display) {
+        if ($script:DisplayNote) { [void][Windows.MessageBox]::Show($win, $script:DisplayNote, "cullewie's apps") }
+        $win.Close(); return
+    }
+    Start-AppsThen { Send-Summary }
+}
+# the display screen's start values: this PC's monitor and what the driver uses now
+function Set-DisplayInit($Init) {
+    $s = $script:EkSaved
+    $Init.screen = 'display'
+    $Init.mon = (@($script:EkMonitorInfo.Name, $script:EkMonitorInfo.Mode) | Where-Object { $_ }) -join ' · '
+    $Init.disp = @{ mode = [int]$s.Mode; who = [string]$s.Who; b = [double]$s.B; c = [double]$s.C; g = [math]::Round([double]$s.G, 2); v = [double]$s.V }
 }
 function Send-Summary {
     $script:DoneShown = $true
     $note = if ($script:DisplayNote) { $script:DisplayNote } else { 'Bilgisayar kullanıma hazır.' }
     Send-Page @{ type = 'summary'; groups = [object[]](Get-Groups); note = $note; kind = $(if ($script:DisplayNote) { 'bad' } else { '' }) }
 }
+
+# ---------- the apps (cullewie's apps, installed in C:\ProgramData\Cullewie\Apps) ----------
+$AppsDir = Join-Path $env:ProgramData 'Cullewie\Apps'
+# the pc screen's app row: this PC's state, read in the background (Install.ps1 -List reads only, installs nothing)
+function Start-AppsList {
+    $inst = Join-Path $AppsDir 'Install.ps1'
+    if (-not (Test-Path -LiteralPath $inst)) { Send-Page @{ type = 'apps'; list = @() }; return }
+    $script:AppsOut = Join-Path $env:TEMP ('cullewie-apps-' + [guid]::NewGuid().ToString('N') + '.json')
+    $cmd = "& '$($inst.Replace("'", "''"))' -List | Out-File -LiteralPath '$($script:AppsOut)' -Encoding utf8"
+    $script:AppsLister = Start-Process -FilePath $ps -ArgumentList @('-NoLogo', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $cmd) -WindowStyle Hidden -PassThru
+    $script:AppsListTimer.Start()
+}
+$script:AppsListTimer = New-Object Windows.Threading.DispatcherTimer
+$script:AppsListTimer.Interval = [TimeSpan]::FromMilliseconds(400)
+$script:AppsListTimer.Add_Tick({
+    if (-not $script:AppsLister.HasExited) { return }
+    $script:AppsListTimer.Stop()
+    # ConvertFrom-Json in PowerShell 5.1 hands a JSON array over as one object: unrolled here
+    $rows = @(); try { $json = (Get-Content -LiteralPath $script:AppsOut -Raw -Encoding UTF8) | ConvertFrom-Json; $rows = @($json | ForEach-Object { $_ }) } catch { }
+    Remove-Item -LiteralPath $script:AppsOut -Force -ErrorAction SilentlyContinue
+    Send-Page @{ type = 'apps'; list = [object[]]@($rows | ForEach-Object { @{ Name = [string]$_.Name; Installed = [string]$_.Installed } }) }
+})
+# the apps window, then $Next: the setup window hides meanwhile and comes back for the summary. The apps' files are
+# checked against the manifest pinned at download first; if anything is missing or changed, the apps are skipped.
+function Test-AppsFiles {
+    try {
+        $manifest = Join-Path $AppsDir 'manifest.json'
+        if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash -ne (Get-Content -LiteralPath (Join-Path $AppsDir 'manifest.sha256') -Raw).Trim()) { return $false }
+        foreach ($e in (Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).files) {
+            $p = Join-Path $AppsDir ($e.path -replace '/', '\')
+            if (-not (Test-Path -LiteralPath $p) -or (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne ([string]$e.sha256).ToUpperInvariant()) { return $false }
+        }
+        $true
+    }
+    catch { $false }
+}
+function Start-AppsThen([scriptblock]$Next) {
+    $apps = Join-Path $AppsDir 'Apps.ps1'
+    $test = $Demo -or $TestLogs
+    if (-not (Test-Path -LiteralPath $apps) -or (-not $test -and -not (Test-AppsFiles))) { & $Next; return }
+    $a = @('-NoLogo', '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$apps`"", $(if ($test) { '-Demo' } else { '-Auto' }))
+    $script:AppsWin = Start-Process -FilePath $ps -ArgumentList $a -WindowStyle Hidden -PassThru
+    $script:AppsNext = $Next
+    # Hide() would end ShowDialog (and the setup window with it): it moves off the screen and off the taskbar instead
+    $script:WinAt = @($win.Left, $win.Top); $win.ShowInTaskbar = $false; $win.Left = -32000; $win.Top = -32000
+    $script:AppsTimer.Start()
+}
+$script:AppsTimer = New-Object Windows.Threading.DispatcherTimer
+$script:AppsTimer.Interval = [TimeSpan]::FromMilliseconds(700)
+$script:AppsTimer.Add_Tick({
+    if (-not $script:AppsWin.HasExited) { return }
+    $script:AppsTimer.Stop()
+    $win.Left = $script:WinAt[0]; $win.Top = $script:WinAt[1]; $win.ShowInTaskbar = $true
+    $win.Topmost = $true; $win.Activate(); $win.Topmost = $false
+    & $script:AppsNext
+})
 
 # ---------- the end: disk cleanup, then a restart ----------
 function Start-Cleanup {
@@ -252,20 +325,28 @@ $script:Timer.Add_Tick({ try { Update-Live } catch { } })
 
 function Send-Init {
     $init = @{ type = 'init'; demo = [bool]$Demo; specs = [object[]](Get-Specs) }
+    if ($Display) {
+        # cullewie's apps shows the button only with an NVIDIA card; with no driver to talk to the window just closes
+        if ($script:Gpu -ne 'nvidia' -or -not (Initialize-Display)) { $win.Close(); return }
+        Set-DisplayInit $init
+        $init.alone = $true
+        Send-Page $init
+        return
+    }
     if ($Done) {
         if (-not $TestLogs) {
         Unregister-ScheduledTask -TaskName $doneTask -Confirm:$false -ErrorAction SilentlyContinue
         try { . (Join-Path $PSScriptRoot 'Scripts\TestLog.ps1'); Save-BootEvents; Write-TestStep 'Ready' 'INFO' } catch { }
         }
         $script:Mode = 'full'; $script:Apps = Get-SavedApps; $init.mode = Get-PageMode
-        if ($script:Gpu -eq 'nvidia' -and (Initialize-Display)) {
-            $s = $script:EkSaved
-            $init.screen = 'display'
-            $init.mon = (@($script:EkMonitorInfo.Name, $script:EkMonitorInfo.Mode) | Where-Object { $_ }) -join ' · '
-            $init.disp = @{ mode = [int]$s.Mode; who = [string]$s.Who; b = [double]$s.B; c = [double]$s.C; g = [math]::Round([double]$s.G, 2); v = [double]$s.V }
+        if ($script:Gpu -eq 'nvidia' -and (Initialize-Display)) { Set-DisplayInit $init }
+        else {
+            # no display step: the apps window first, the summary after it
+            $init.screen = 'done'; $init.groups = [object[]](Get-Groups)
+            $script:InitAfterApps = $init
+            Start-AppsThen { $script:DoneShown = $true; Send-Page $script:InitAfterApps }
+            return
         }
-        else { $script:DoneShown = $true; $init.screen = 'done'; $init.groups = [object[]](Get-Groups) }
-        if (-not $TestLogs) { Start-Process -FilePath $ps -ArgumentList @('-NoLogo', '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$(Join-Path $PSScriptRoot 'UI.ps1')`"", '-Shortcut') -WindowStyle Hidden }
         Send-Page $init
         return
     }
@@ -286,6 +367,7 @@ function Send-Init {
     }
     Send-Page $init
     Send-Page @{ type = 'checks'; list = [object[]](Get-Checks) }
+    Start-AppsList
 }
 
 # the page's files, read once here (see WebResourceRequested below)
@@ -316,7 +398,7 @@ $wv.Add_CoreWebView2InitializationCompleted({ param($s, $e)
             switch ($msg.cmd) {
                 'hello' { Send-Init }
                 'start' { if (-not $Demo) { Start-Setup ([string]$msg.mode) } }
-                'display' { if ($TestLogs) { Invoke-Later { Send-Summary } 1500 } elseif (-not $Demo) { Invoke-Display $msg } }
+                'display' { if ($TestLogs) { Invoke-Later { Start-AppsThen { Send-Summary } } 1500 } elseif (-not $Demo) { Invoke-Display $msg } }
                 'displayKeep' { if ($script:EkReadBack) { $script:EkSaved = $script:EkReadBack }; Send-Summary }
                 'displayUndo' { if (-not $TestLogs) { Undo-EkScaling }; $script:EkSaved = Read-EkState; Send-Summary }
                 'finish' { Complete-Setup }
@@ -327,7 +409,10 @@ $wv.Add_CoreWebView2InitializationCompleted({ param($s, $e)
         }
         catch { }
     })
-    $c.Navigate("https://app.cullewie/index.html?app=1&rim=gold")
+    # after a restart (and when started by another tool) the page opens on the setup screen, not on the welcome with
+    # its Başla button: init comes only after this PC has been read (a few seconds at sign-in)
+    $boot = if (-not $Demo -and ($Resume -or $SafeScript -or $Done -or $Display -or $Auto -or $Vanilla -or $Continue)) { '&boot=setup' } else { '' }
+    $c.Navigate("https://app.cullewie/index.html?app=1&rim=gold$boot")
 })
 # closing the window on the summary is the same as Bitir (the cleanup keeps running after the window)
 $win.Add_Closing({ if (-not $Demo -and -not $TestLogs -and $script:DoneShown -and $script:Mode -ne 'vanilla') { Start-Cleanup } })
@@ -344,6 +429,8 @@ catch {
     if (-not $started -and -not $SafeScript -and -not $TestLogs -and (Test-Path -LiteralPath $fallback)) {
         $a = @('-NoLogo', '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$fallback`"")
         foreach ($k in 'Resume', 'Done', 'Auto', 'Vanilla', 'Continue', 'Demo') { if ($PSBoundParameters[$k]) { $a += "-$k" } }
+        # -Display: the WPF window's own Ekran page
+        if ($Display) { $a += '-Page', 'Ekran' }
         Start-Process -FilePath $ps -ArgumentList $a -WindowStyle Hidden
         return
     }

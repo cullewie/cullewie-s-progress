@@ -37,7 +37,7 @@ NVIDIA ekran kartında, kurulumun sonunda ekran ayarlarını seçersin: ölçekl
 
 <p align="center"><img src="docs/img/modlar.gif" width="760" alt="Mod seçimi"></p>
 
-**All-in:** Bilgisayarını oyun için en sade haline getirir. Windows güncellemelerini kurar, ekran kartı sürücüsünü tamamen temizleyip en yenisini kurar. Gereksiz uygulamaları ve hizmetleri kaldırır ya da kapatır. Microsoft Store, Xbox ve Windows Update kapatılır.
+**All-in:** Bilgisayarını oyun için en sade haline getirir. Ekran kartı sürücüsünü tamamen temizleyip en yenisini kurar. Gereksiz uygulamaları ve hizmetleri kaldırır ya da kapatır. Microsoft Store, Xbox ve Windows Update kapatılır.
 
 **Xbox & Store:** All-in ile aynı. Ama Microsoft Store, Xbox, Game Pass, kumanda ve Game Bar çalışmaya devam eder. Windows Update yalnızca aylık güncellemeleri alır.
 
