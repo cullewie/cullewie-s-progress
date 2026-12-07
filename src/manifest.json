@@ -1,361 +1,160 @@
 {
     "schemaVersion":  1,
-    "release":  {
-                    "channel":  "main",
-                    "minWindowsBuild":  22000,
-                    "minPowerShell":  "5.1"
-                },
     "files":  [
                   {
                       "path":  "Launcher.ps1",
-                      "size":  41473,
-                      "sha256":  "f941502edc46861363021255949ed7ba56814772810f859302f86e251dcc905b",
-                      "role":  "launcher",
-                      "origin":  "project",
-                      "derivedFrom":  null
+                      "size":  37989,
+                      "sha256":  "fa2bcf07e6402846c79f302277e3c5000b43b595f87de4ada28f12d53f2d5d1a"
                   },
                   {
-                      "path":  "Scripts/GPU/DDU.ps1",
-                      "size":  13458,
-                      "sha256":  "00afd2c10cbdecc2411a3d5f867d8d6689aac438fce3f7935bd5c50245776b07",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/GPU/NVIDIA/Driver.ps1",
-                      "size":  22303,
-                      "sha256":  "2bbf62d2c37ab1dc96c9c7b9b77ebef719db84702243e84c050939cb45e55c21",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/GPU/NVIDIA/Settings.ps1",
-                      "size":  29694,
-                      "sha256":  "54c9aa8f4bbfba5648e222a048972701a6c2b5b1747a6beb594f09033a7631ed",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/Windows/Power-Plan.ps1",
-                      "size":  48192,
-                      "sha256":  "4a8dc8567403bebe7f5f95ab073991a246fab5ac32c3f6f8dba4a48abd3a53dc",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/Windows/Cleanup.ps1",
-                      "size":  2499,
-                      "sha256":  "3521d9207ccedcd41c6b99d622fb8e4c78292248c7d2003e5d598378345dad07",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/Windows/Services.ps1",
-                      "size":  37193,
-                      "sha256":  "5c44ebac56291aa4e1c4680823dea871f2c990a38787f079497d4ed1a1237bc4",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/Windows/Timer-Resolution.ps1",
-                      "size":  15650,
-                      "sha256":  "a5a2e9c1bccd9265147f0a49214e2d3dac5dfde73fec753318fbb0fb503a78e6",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/Windows/Tweaks.ps1",
-                      "size":  87408,
-                      "sha256":  "1ea3a92915e93b1264afd1518eaf6b2b401e4dc36f785cee241774729a9cb517",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/Windows/Defender.ps1",
-                      "size":  15034,
-                      "sha256":  "423e48609e22fd9ae6daff491f8bf458dadf569ca8651e150b8f21414b2ab2ee",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/Windows/Store-Xbox.ps1",
-                      "size":  8522,
-                      "sha256":  "671259d56ad8b8aa2580920290dd0c7f07b701a75dd7601ac5af6acfaf0fd551",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/Windows/Vanilla.ps1",
-                      "size":  40066,
-                      "sha256":  "f3d1b9f9650bdf607548e2ff758835d71d39bdcf5fb2035456e30dae5a5a51a6",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/GPU/Refresh-Rate.ps1",
-                      "size":  4087,
-                      "sha256":  "fbf4da572a84a7f28d5b9f1a79f54a56989ffc1d2039e7912d963f76ec252403",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/GPU/AMD/Driver.ps1",
-                      "size":  9564,
-                      "sha256":  "cf95c8b614b4c79d76b0e982c08e17e4f919e43865bd532bd1f439056cee6a35",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/GPU/AMD/Settings.ps1",
-                      "size":  4445,
-                      "sha256":  "338f4f2a186e7aabee3c263b3a89f4d7a4d9507d616de43ef6e89967ff43042f",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/GPU/Display-Options.ps1",
-                      "size":  17494,
-                      "sha256":  "e7a863bd675d286b8294d26127c8219298d79677bf235224d509862186798177",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/TestLog.ps1",
-                      "size":  7199,
-                      "sha256":  "8d9e1ec5b98479f01dcfa773524bb4be050f62ae9aa0682b2cd3e95764202d40",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "UI.ps1",
-                      "size":  155206,
-                      "sha256":  "e84650ac49b24be67ca83d062a6632f8b047ffc101fe5ccd0a4ced97b7d45b2d",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/App/Sistem.ps1",
-                      "size":  13267,
-                      "sha256":  "4070039ae5c6aed6c12b29ad2b2dbf2c9d34a5a875c28a5cceeb8dc86af0753e",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
+                      "path":  "Scripts/App/Core.ps1",
+                      "size":  17714,
+                      "sha256":  "dd799bcefacf9f087ad536eb0168aca81a394e7883f2d8f2ecf6d37904bddd3d"
                   },
                   {
                       "path":  "Scripts/App/Ekran.ps1",
                       "size":  40811,
-                      "sha256":  "a347f415514cdce383eb5dedba5c436dc654617fd45dffc41168ce53533c1015",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/App/Vibrance.ps1",
-                      "size":  6645,
-                      "sha256":  "7822de44014aa49be61e3ff541f91c1d781e4097628264f158932e773b6920c2",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/App/Kayitlar.ps1",
-                      "size":  10518,
-                      "sha256":  "4e3ba0c16f2ac292a8b5379ec42e0b2c9a9a48928b74146007cc5f73d2735646",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/Windows/Windows-Update.ps1",
-                      "size":  5099,
-                      "sha256":  "2f70d4ebd10d80d00c8b2172dba8310d753cceb899a22305d084ab4d73c7ef47",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Web.ps1",
-                      "size":  22774,
-                      "sha256":  "0d79b1d5a252c1357f6348d65e4ebe41c7c8d37000e631110c5cc34c70d9f20a",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
-                  },
-                  {
-                      "path":  "Scripts/App/Core.ps1",
-                      "size":  17809,
-                      "sha256":  "73717918572e4623675b89891e8258a14deffd9cb7c2bad1a4a75a268a2e27dd",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
+                      "sha256":  "a347f415514cdce383eb5dedba5c436dc654617fd45dffc41168ce53533c1015"
                   },
                   {
                       "path":  "Scripts/App/Fx.cs",
                       "size":  20433,
-                      "sha256":  "4d7944191653e862bdb1ba125a93e2838077a2b4673dc9349d36a04ef9f0d949",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
+                      "sha256":  "4d7944191653e862bdb1ba125a93e2838077a2b4673dc9349d36a04ef9f0d949"
                   },
                   {
-                      "path":  "Scripts/App/web/index.html",
-                      "size":  180264,
-                      "sha256":  "a8aa4a10940b2adde58b314422763131dc59795e60ee903b17dd9f296c7474c6",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
+                      "path":  "Scripts/App/Kayitlar.ps1",
+                      "size":  10518,
+                      "sha256":  "4e3ba0c16f2ac292a8b5379ec42e0b2c9a9a48928b74146007cc5f73d2735646"
+                  },
+                  {
+                      "path":  "Scripts/App/Sistem.ps1",
+                      "size":  13267,
+                      "sha256":  "4070039ae5c6aed6c12b29ad2b2dbf2c9d34a5a875c28a5cceeb8dc86af0753e"
+                  },
+                  {
+                      "path":  "Scripts/App/Vibrance.ps1",
+                      "size":  6645,
+                      "sha256":  "7822de44014aa49be61e3ff541f91c1d781e4097628264f158932e773b6920c2"
                   },
                   {
                       "path":  "Scripts/App/web/bridge.js",
-                      "size":  10343,
-                      "sha256":  "f3648d6cf36fb047fa7fc91215f68cbdf57c54c2edbf35083a83d83d260b97e9",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
+                      "size":  11551,
+                      "sha256":  "277b30cd74d820b426930b0e83e20e27bcf1eca6694319e29a7cd3656aabaee8"
                   },
                   {
                       "path":  "Scripts/App/web/cullewie.ico",
-                      "size":  138226,
-                      "sha256":  "6bae5d15aac80155d6bef34b26967976b39fe7794211226edb95a3aba5cd13ac",
-                      "role":  "source",
-                      "origin":  "project",
-                      "derivedFrom":  null
+                      "size":  141337,
+                      "sha256":  "b504c821b02c9e28a0dae6f1d94560109e57917e73aea8a50418a2b582bfaa9a"
+                  },
+                  {
+                      "path":  "Scripts/App/web/index.html",
+                      "size":  187376,
+                      "sha256":  "87b70e11f563e92fbb2b692a9ee658db44fa306906cf361928ebb5c90655a544"
                   },
                   {
                       "path":  "Scripts/App/WebView2/Microsoft.Web.WebView2.Core.dll",
                       "size":  703328,
-                      "sha256":  "43319abb99f77a74cc7e05c987e8e3dc9029bfd95bb2bbb9eef61c4976998313",
-                      "role":  "source",
-                      "origin":  "microsoft",
-                      "derivedFrom":  null
+                      "sha256":  "43319abb99f77a74cc7e05c987e8e3dc9029bfd95bb2bbb9eef61c4976998313"
                   },
                   {
                       "path":  "Scripts/App/WebView2/Microsoft.Web.WebView2.Wpf.dll",
                       "size":  86368,
-                      "sha256":  "bacbc2252b260d20329b8bedc09390e61df21b7e8aef3fc1411862d86ddbae03",
-                      "role":  "source",
-                      "origin":  "microsoft",
-                      "derivedFrom":  null
+                      "sha256":  "bacbc2252b260d20329b8bedc09390e61df21b7e8aef3fc1411862d86ddbae03"
                   },
                   {
                       "path":  "Scripts/App/WebView2/WebView2Loader.dll",
                       "size":  195424,
-                      "sha256":  "37996d81f0f3a13e93549f74f722fce25d70b00e93e4a470c34b75d7231bfd1d",
-                      "role":  "source",
-                      "origin":  "microsoft",
-                      "derivedFrom":  null
+                      "sha256":  "37996d81f0f3a13e93549f74f722fce25d70b00e93e4a470c34b75d7231bfd1d"
+                  },
+                  {
+                      "path":  "Scripts/GPU/AMD/Driver.ps1",
+                      "size":  9564,
+                      "sha256":  "cf95c8b614b4c79d76b0e982c08e17e4f919e43865bd532bd1f439056cee6a35"
+                  },
+                  {
+                      "path":  "Scripts/GPU/AMD/Settings.ps1",
+                      "size":  4445,
+                      "sha256":  "338f4f2a186e7aabee3c263b3a89f4d7a4d9507d616de43ef6e89967ff43042f"
+                  },
+                  {
+                      "path":  "Scripts/GPU/DDU.ps1",
+                      "size":  13458,
+                      "sha256":  "00afd2c10cbdecc2411a3d5f867d8d6689aac438fce3f7935bd5c50245776b07"
+                  },
+                  {
+                      "path":  "Scripts/GPU/Display-Options.ps1",
+                      "size":  17494,
+                      "sha256":  "e7a863bd675d286b8294d26127c8219298d79677bf235224d509862186798177"
+                  },
+                  {
+                      "path":  "Scripts/GPU/NVIDIA/Driver.ps1",
+                      "size":  22303,
+                      "sha256":  "2bbf62d2c37ab1dc96c9c7b9b77ebef719db84702243e84c050939cb45e55c21"
+                  },
+                  {
+                      "path":  "Scripts/GPU/NVIDIA/Settings.ps1",
+                      "size":  29694,
+                      "sha256":  "54c9aa8f4bbfba5648e222a048972701a6c2b5b1747a6beb594f09033a7631ed"
+                  },
+                  {
+                      "path":  "Scripts/GPU/Refresh-Rate.ps1",
+                      "size":  4087,
+                      "sha256":  "fbf4da572a84a7f28d5b9f1a79f54a56989ffc1d2039e7912d963f76ec252403"
+                  },
+                  {
+                      "path":  "Scripts/TestLog.ps1",
+                      "size":  7199,
+                      "sha256":  "8d9e1ec5b98479f01dcfa773524bb4be050f62ae9aa0682b2cd3e95764202d40"
+                  },
+                  {
+                      "path":  "Scripts/Windows/Cleanup.ps1",
+                      "size":  2499,
+                      "sha256":  "3521d9207ccedcd41c6b99d622fb8e4c78292248c7d2003e5d598378345dad07"
+                  },
+                  {
+                      "path":  "Scripts/Windows/Defender.ps1",
+                      "size":  15034,
+                      "sha256":  "423e48609e22fd9ae6daff491f8bf458dadf569ca8651e150b8f21414b2ab2ee"
+                  },
+                  {
+                      "path":  "Scripts/Windows/Power-Plan.ps1",
+                      "size":  48192,
+                      "sha256":  "4a8dc8567403bebe7f5f95ab073991a246fab5ac32c3f6f8dba4a48abd3a53dc"
+                  },
+                  {
+                      "path":  "Scripts/Windows/Services.ps1",
+                      "size":  37193,
+                      "sha256":  "5c44ebac56291aa4e1c4680823dea871f2c990a38787f079497d4ed1a1237bc4"
+                  },
+                  {
+                      "path":  "Scripts/Windows/Store-Xbox.ps1",
+                      "size":  8522,
+                      "sha256":  "671259d56ad8b8aa2580920290dd0c7f07b701a75dd7601ac5af6acfaf0fd551"
+                  },
+                  {
+                      "path":  "Scripts/Windows/Timer-Resolution.ps1",
+                      "size":  15650,
+                      "sha256":  "a5a2e9c1bccd9265147f0a49214e2d3dac5dfde73fec753318fbb0fb503a78e6"
+                  },
+                  {
+                      "path":  "Scripts/Windows/Tweaks.ps1",
+                      "size":  91051,
+                      "sha256":  "e609c48a2a3bd9b743e683741d2ec2e1287c1bd32272d47d245fa421802408e5"
+                  },
+                  {
+                      "path":  "Scripts/Windows/Vanilla.ps1",
+                      "size":  40066,
+                      "sha256":  "f3d1b9f9650bdf607548e2ff758835d71d39bdcf5fb2035456e30dae5a5a51a6"
+                  },
+                  {
+                      "path":  "UI.ps1",
+                      "size":  152512,
+                      "sha256":  "423df0a02ad00d15885d3ee6fa5731d56782264b90321de4b86d1f0777221405"
+                  },
+                  {
+                      "path":  "Web.ps1",
+                      "size":  28060,
+                      "sha256":  "b5321b0825da2beacb648b351000792cf794c0d69ce2d080d87e29f3273d6de7"
                   }
-              ],
-    "externalAssets":  [
-
-                       ],
-    "modules":  [
-                    {
-                        "id":  "nvidia-driver-updater",
-                        "entry":  "Scripts/GPU/NVIDIA/Driver.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  true
-                    },
-                    {
-                        "id":  "ddu",
-                        "entry":  "Scripts/GPU/DDU.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  true
-                    },
-                    {
-                        "id":  "nvidia-settings-github",
-                        "entry":  "Scripts/GPU/NVIDIA/Settings.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  false
-                    },
-                    {
-                        "id":  "services",
-                        "entry":  "Scripts/Windows/Services.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  false
-                    },
-                    {
-                        "id":  "power-plan",
-                        "entry":  "Scripts/Windows/Power-Plan.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  false
-                    },
-                    {
-                        "id":  "timer-resolution",
-                        "entry":  "Scripts/Windows/Timer-Resolution.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  false
-                    },
-                    {
-                        "id":  "tweaks",
-                        "entry":  "Scripts/Windows/Tweaks.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  false
-                    },
-                    {
-                        "id":  "defender",
-                        "entry":  "Scripts/Windows/Defender.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  true
-                    },
-                    {
-                        "id":  "refresh-rate",
-                        "entry":  "Scripts/GPU/Refresh-Rate.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  false
-                    },
-                    {
-                        "id":  "amd-driver-updater",
-                        "entry":  "Scripts/GPU/AMD/Driver.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  true
-                    },
-                    {
-                        "id":  "amd-settings",
-                        "entry":  "Scripts/GPU/AMD/Settings.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  false
-                    },
-                    {
-                        "id":  "display-options",
-                        "entry":  "Scripts/GPU/Display-Options.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  false
-                    },
-                    {
-                        "id":  "store-xbox",
-                        "entry":  "Scripts/Windows/Store-Xbox.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  false
-                    },
-                    {
-                        "id":  "vanilla",
-                        "entry":  "Scripts/Windows/Vanilla.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  true
-                    },
-                    {
-                        "id":  "windows-update",
-                        "entry":  "Scripts/Windows/Windows-Update.ps1",
-                        "adminRequired":  true,
-                        "requiresReboot":  true
-                    }
-                ]
+              ]
 }

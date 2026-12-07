@@ -128,6 +128,8 @@ window.FAI = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#e05a4f
   const baseDone = renderDone;
   renderDone = () => {
     baseDone();
+    // the summary closes only with Bitir (it cleans the disk and restarts): no close button in the title bar
+    const x = document.querySelectorAll('.title .wc span')[1]; if (x) x.style.visibility = 'hidden';
     const head = document.querySelector('#s-done .dhead');
     if (!$('dnote')) {
       head.children[1].insertAdjacentHTML('beforeend', '<p id="dnote"></p>');
@@ -138,8 +140,19 @@ window.FAI = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#e05a4f
   };
   function setNote(text, kind) { const n = $('dnote'); if (n) { n.textContent = text; n.className = kind || ''; } }
 
+  // ---- the pc screen's apps: this PC's state, read by Web.ps1 (the preview's made-up states are not shown) ----
+  APPS.forEach((a) => { a.have = undefined; a.newest = undefined; });
+  function setApps(list) {
+    const rows = {}; (list || []).forEach((r) => { rows[r.Name] = r; });
+    APPS.forEach((a) => { const r = rows[a.n]; a.have = r ? (r.Installed || null) : null; a.newest = undefined; });
+    const none = !(list && list.length);
+    $('pcapps').style.display = none ? 'none' : ''; $('pcappslbl').style.display = none ? 'none' : '';
+    if (screen === 'pc') renderPc();
+  }
+
   // ---- messages from Web.ps1 ----
   const H = {
+    apps(m) { setApps(m.list); },
     init(m) {
       R.demo = !!m.demo;
       if (m.specs && m.specs.length) SPECS.splice(0, SPECS.length, ...m.specs);
@@ -149,6 +162,8 @@ window.FAI = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#e05a4f
       if (m.disp) Object.assign(disp, { mode: SCALE[m.disp.mode] ? SCALE[m.disp.mode][0] : disp.mode, who: m.disp.who, b: m.disp.b, c: m.disp.c, g: m.disp.g, v: m.disp.v });
       if (m.groups) R.groups = m.groups;
       if (m.screen === 'display') R.display = true;
+      // -Display from cullewie's apps: the display step alone, with no setup around it
+      if (m.alone) { window.ALONE = true; document.body.classList.add('alone'); }
       if (m.screen) show(m.screen === 'display' ? 'setup' : m.screen);
       else if (screen === 'pc') renderPc();
     },
@@ -182,5 +197,8 @@ window.FAI = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#e05a4f
     note(m) { R.note = m.text; R.kind = m.kind || ''; setNote(m.text, m.kind); }
   };
   wv.addEventListener('message', (e) => { const m = e.data; if (m && H[m.type]) H[m.type](m); });
+  // the first screen comes with the page (boot=setup): the welcome never shows while Web.ps1 reads this PC for init
+  const boot = new URLSearchParams(location.search).get('boot');
+  if (boot) show(boot);
   post({ cmd: 'hello' });
 })();

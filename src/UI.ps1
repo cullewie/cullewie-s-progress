@@ -13,8 +13,7 @@
 #   -Vanilla             starts Vanilla Mode without the mode screen (IWR.ps1: CULLEWIE_MODE=vanilla)
 #   -Continue            logon task after a Windows Update restart: starts the full setup again in the saved mode
 #   -Demo                plays the setup through on a timer and changes nothing on the PC (to look at the window)
-#   -Shortcut            makes the Start menu entry and exits (Web.ps1 calls it when the setup is done)
-param([switch]$Resume, [string]$SafeScript = '', [switch]$Done, [string]$Snapshot = '', [switch]$Auto, [switch]$Vanilla, [switch]$Continue, [switch]$Demo, [switch]$Shortcut,
+param([switch]$Resume, [string]$SafeScript = '', [switch]$Done, [string]$Snapshot = '', [switch]$Auto, [switch]$Vanilla, [switch]$Continue, [switch]$Demo,
       [ValidateSet('', 'Kurulum', 'Sistem', 'Ekran', 'Kayitlar')][string]$Page = '')
 
 $ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
@@ -71,7 +70,6 @@ function Get-RunState([string]$Root, [string]$StatusPath) {
 function Get-ExpectedSteps([string]$Mode, [string]$Apps, [string]$Gpu) {
     if ($Mode -eq 'vanilla') { return @([pscustomobject]@{ Key = 'Back to Windows defaults (vanilla)'; Label = 'Windows varsayılanlarına dönüş' }) }
     $list = [ordered]@{}
-    $list['Windows Update'] = 'Windows güncellemeleri'
     if ($Gpu) { $list['DDU (driver cleanup)'] = 'Hazırlık: sürücü temizliği' }
     $list['Defender Optimize'] = 'Hazırlık: Defender'
     $list['Restart (safe mode)'] = 'Güvenli modda yeniden başlatma'
@@ -94,7 +92,7 @@ function Get-ExpectedSteps([string]$Mode, [string]$Apps, [string]$Gpu) {
 # every step name the window knows, in Turkish (the log keeps the English ones)
 function Get-StepLabel([string]$Key) {
     if (-not $script:StepLabels) {
-        $script:StepLabels = @{ 'Restart (updates)' = 'Güncellemeler için yeniden başlatma'
+        $script:StepLabels = @{ 'Windows Update' = 'Windows güncellemeleri'; 'Restart (updates)' = 'Güncellemeler için yeniden başlatma'
                                 'Ready' = 'Hazır'; 'start' = 'Başladı'; 'resume' = 'Devam etti' }
         foreach ($e in @(Get-ExpectedSteps 'full' 'xbox' 'nvidia') + @(Get-ExpectedSteps 'full' 'off' 'amd') + @(Get-ExpectedSteps 'full' 'off' '') + @(Get-ExpectedSteps 'vanilla' 'off' '')) {
             $script:StepLabels[$e.Key] = $e.Label
@@ -609,7 +607,7 @@ $xaml = @'
               <Grid x:Name="WelcomeLogo" Width="112" Height="112" HorizontalAlignment="Center"/>
               <TextBlock Text="cullewie's progress" FontSize="30" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" HorizontalAlignment="Center" Margin="0,26,0,10"/>
               <TextBlock x:Name="WelcomeSub" Width="470" FontSize="14" Foreground="#A0A6AD" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" LineHeight="21"
-                         Text="Windows güncellemelerini ve ekran kartı sürücüsünü kurar. Güç ve sistem ayarlarını seçtiğin moda göre düzenler."/>
+                         Text="Gerekli uygulamaları kurar, ekran kartı sürücüsünü yeniler. Oyun için güç ve sistem ayarlarını düzenler."/>
               <Button x:Name="WelcomeGo" Style="{StaticResource RimGo}" Content="Başla" HorizontalAlignment="Center" Margin="0,30,0,0" MinWidth="150"/>
             </StackPanel>
             <DockPanel x:Name="WelcomeP2" Visibility="Collapsed" Margin="40,10,40,0">
@@ -661,7 +659,7 @@ $xaml = @'
               <DockPanel LastChildFill="True">
                 <Button x:Name="StartBtn" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="20,0,0,0" Style="{StaticResource RimGo}" Content="Başlat" MinWidth="130"/>
                 <TextBlock x:Name="ModeNote" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5" Foreground="#B4B9BE"
-                           Text="Önce bekleyen Windows güncellemeleri kurulur. Sonra bilgisayar 3 kez yeniden başlar; her açılışta bu pencere kaldığı yerden devam eder."/>
+                           Text="Bilgisayar 3 kez yeniden başlar; her açılışta bu pencere kaldığı yerden devam eder."/>
               </DockPanel>
             </Border>
           </Grid>
@@ -957,43 +955,12 @@ $win.Add_SourceInitialized({
     catch { }
 })
 
-# the icon (title bar, taskbar, Alt+Tab, the Start menu entry): the logo tile (New-LogoBitmap, defined with the Kurulum page)
-function New-AppIcon([int]$Size) { New-LogoBitmap $Size }
 # the progress also shows on the taskbar button: green while it runs, red when a step fails
 $win.TaskbarItemInfo = New-Object Windows.Shell.TaskbarItemInfo
 # the release this window runs from (Releases\<id>), shown under the sidebar
 $releaseLeaf = Split-Path $PSScriptRoot -Leaf
 $script:InRelease = (Split-Path (Split-Path $PSScriptRoot -Parent) -Leaf) -eq 'Releases'
 $ui.VersionText.Text = if ($script:InRelease) { "Sürüm $releaseLeaf" } else { 'Geliştirme kopyası' }
-
-# the Start menu entry (cullewie), always for this release: it opens the Sistem page and asks for administrator rights
-# (the toolkit's folder is readable only by administrators). Only from an installed release, never from a test copy
-function Install-AppShortcut {
-    if (-not $script:InRelease -or $Snapshot) { return }
-    try {
-        $iconDir = Join-Path $env:ProgramFiles 'cullewie'
-        New-Item -ItemType Directory -Force -Path $iconDir | Out-Null
-        $ico = Join-Path $iconDir 'cullewie.ico'
-        # an .ico holding one 256 px PNG (Windows reads PNG frames in .ico files)
-        $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder
-        $enc.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create((New-AppIcon 256)))
-        $ms = New-Object IO.MemoryStream; $enc.Save($ms); $png = $ms.ToArray()
-        $head = New-Object byte[] 22
-        $head[2] = 1; $head[4] = 1; $head[10] = 1; $head[12] = 32
-        [BitConverter]::GetBytes([int]$png.Length).CopyTo($head, 14); [BitConverter]::GetBytes([int]22).CopyTo($head, 18)
-        [IO.File]::WriteAllBytes($ico, [byte[]]($head + $png))
-        $lnk = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\cullewie.lnk'
-        $shell = New-Object -ComObject WScript.Shell
-        $s = $shell.CreateShortcut($lnk)
-        $s.TargetPath = $ps
-        $s.Arguments = "-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" -Page Sistem"
-        $s.IconLocation = "$ico,0"; $s.Description = 'cullewie'; $s.WindowStyle = 7
-        $s.Save()
-        # "Run as administrator" (the shell link's SLDF_RUNAS_USER flag)
-        $bytes = [IO.File]::ReadAllBytes($lnk); $bytes[0x15] = $bytes[0x15] -bor 0x20; [IO.File]::WriteAllBytes($lnk, $bytes)
-    }
-    catch { }
-}
 
 $script:Icons = @{
     refresh = 'M 20 12 a 8 8 0 1 1 -2.6 -5.9 L 20 8.5 M 20 3.5 v 5 h -5'
@@ -1027,7 +994,6 @@ $script:Expected = @(); $script:StartedAt = [datetime]::MinValue; $script:LastLo
 
 # what each step says on the card while it runs, and its icon ($script:Icons); r = which of the 3 restarts it is
 $script:StepInfo = @{
-    'Windows Update' = @('Bekleyen Windows güncellemeleri indiriliyor ve kuruluyor.', 'refresh', 0)
     'DDU (driver cleanup)' = @('Eski sürücü temizliği için hazırlık yapılıyor.', 'shield', 0)
     'Defender Optimize' = @('Defender ayarları güvenli mod için hazırlanıyor.', 'shield', 0)
     'Restart (safe mode)' = @('Bilgisayar güvenli modda yeniden başlatılıyor. Uygulama kendiliğinden açılacak.', 'power', 1)
@@ -1119,7 +1085,7 @@ function New-LogoIcon {
     $dec = New-Object Windows.Media.Imaging.IconBitmapDecoder $ms, ([Windows.Media.Imaging.BitmapCreateOptions]::None), ([Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
     $dec.Frames[0]
 }
-# the logo as a picture (taskbar, Alt+Tab, the Start menu entry)
+# the logo as a picture (taskbar, Alt+Tab)
 # small sizes (32 px and below): the flat logo, as in the preview: a plain ice tile and the dark mark, no surface
 function New-LogoFlat([double]$Size, [string]$Frame = $script:LogoFrame) {
     $k = $Size / 96; $c = [Cullewie.Fx]::Recolor('#c49a2a')
@@ -1597,7 +1563,7 @@ function Get-SummaryGroups {
         default { @('Windows Update, arka plan indirme ve Teslim İyileştirme kapatıldı.', 'Store ve Xbox kaldırıldı.', 'Gereksiz hizmetler kapatıldı.') }
     }
     @(
-        ,@('windows', 'Windows özellikleri', @("Widget'lar, Copilot ve reklamlar kapatıldı.", 'Telemetri ve öneriler kapatıldı.', "Edge'in arka plan özellikleri kapatıldı.", 'Koyu tema ve Gezgin düzeni uygulandı.')),
+        ,@('windows', 'Windows özellikleri', @("Widget'lar, Copilot ve reklamlar kapatıldı.", 'Telemetri ve öneriler kapatıldı.', "Edge'in arka plan özellikleri kapatıldı.", 'Koyu tema, siyah masaüstü ve Gezgin düzeni uygulandı.')),
         ,@('shield', 'Güvenlik ve kurtarma', @('Defender hafifletildi; gerçek zamanlı koruma açık.', 'Sistem Geri Yükleme ve BitLocker kapatıldı.')),
         ,@('pad', 'Oyun ayarları', @('Oyun Modu açıldı, oyun kaydı kapatıldı.', 'GPU zamanlaması açıldı.', 'Fare ivmesi ve bellek sıkıştırma kapatıldı.')),
         ,@('monitor', 'Ekran kartı ve monitör', (@($gpuLine) + $(if ($hz) { @("Monitör $hz Hz.") } else { @() }) + @(Get-DisplaySummary))),
@@ -1687,7 +1653,6 @@ function Show-Done {
         $ui.DoneSub.Text = 'Bilgisayar kullanıma hazır.'
     }
     $ui.VibranceValue.Text = '%' + [int]$ui.Vibrance.Value
-    Install-AppShortcut
 }
 # the mode screen tells when the last setup ran
 function Enter-Kurulum([switch]$First) {
@@ -1703,7 +1668,7 @@ $ui.WelcomeGo.Add_Click({ Set-WelcomePage 1 })
 $ui.WelcomeBack.Add_Click({ if ($script:CheckTimer) { $script:CheckTimer.Stop() }; Set-WelcomePage 0 })
 $ui.WelcomeNext.Add_Click({ Show-ModeScreen })
 $ui.ModeVanilla.Add_Checked({ $ui.ModeNote.Text = 'Windows ayarları varsayılan durumuna döner. Ekran kartı sürücüsü kalır. Bitince bilgisayar bir kez yeniden başlar.' })
-foreach ($rb in 'ModeAllIn', 'ModeXbox', 'ModeStore') { $ui[$rb].Add_Checked({ $ui.ModeNote.Text = 'Önce bekleyen Windows güncellemeleri kurulur. Sonra bilgisayar 3 kez yeniden başlar; her açılışta bu pencere kaldığı yerden devam eder.' }) }
+foreach ($rb in 'ModeAllIn', 'ModeXbox', 'ModeStore') { $ui[$rb].Add_Checked({ $ui.ModeNote.Text = 'Bilgisayar 3 kez yeniden başlar; her açılışta bu pencere kaldığı yerden devam eder.' }) }
 $ui.StartBtn.Add_Click({
     if ($ui.ModeVanilla.IsChecked) { $script:Mode = 'vanilla'; $script:Apps = 'off' }
     else { $script:Mode = 'full'; $script:Apps = if ($ui.ModeXbox.IsChecked) { 'xbox' } elseif ($ui.ModeStore.IsChecked) { 'store' } else { 'off' } }
@@ -1742,7 +1707,6 @@ $ui.XLink.Add_Click({ Start-Process 'https://x.com/cullewie' })
 # Every screen works as in a real run; the steps advance on a timer, the log shows what a real step writes, and
 # nothing on the PC changes: no worker, no restart, no cleanup, no display change.
 $script:DemoLog = @{
-    'Windows Update' = @('Searching for updates…', 'KB5072033 (2026-11 cumulative) 412 MB: downloading', 'KB5072033: installing', 'installed 1/1, restart not required')
     'DDU (driver cleanup)' = @('Display Driver Uninstaller: downloading', 'SHA256 OK', 'RunOnce + safeboot minimal set')
     'Defender Optimize' = @('Defender settings queued for safe mode')
     'Restart (safe mode)' = @('bcdedit /set {current} safeboot minimal', 'Restart 1/3: safe mode')
@@ -1943,8 +1907,6 @@ if ($script:IconBytes) { [IO.File]::WriteAllBytes((Join-Path $Snapshot 'cullewie
     return
 }
 
-# -Shortcut (Web.ps1 -Done): only the Start menu entry, no window
-if ($Shortcut) { Install-AppShortcut; return }
 $script:AppMode = [bool]$Page -and $Page -ne 'Kurulum'
 if ($Demo) {
     $win.Title = "cullewie's progress · önizleme"
@@ -1983,7 +1945,6 @@ elseif ($Resume -or $SafeScript) {
 else {
     Show-Page $(if ($Page) { $Page } else { 'Kurulum' })
     if (-not $script:AppMode) { Show-Screen 'WelcomeScreen' }
-    Install-AppShortcut
 }
 [void]$win.ShowDialog()
 }

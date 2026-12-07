@@ -73,6 +73,15 @@ body.rainbow .rimbg { background:
 
 /* screen 1: computer */
 .specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+/* pc screen: what the setup does, in order, and the apps it installs at the end */
+.todo { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.todo .spec { padding: 11px 10px; gap: 9px; min-width: 0; }
+.todo .spec .v { font-size: 12.5px; line-height: 1.3; white-space: normal; overflow: visible; text-overflow: clip; }
+.pcapps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.pcapp { padding: 12px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
+.pcapp img { width: 30px; height: 30px; border-radius: 7px; }
+.pcapp .nm { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pcapp .stt { font-size: 11px; }
 .spec { padding: 13px 14px; display: flex; gap: 12px; align-items: center; }
 .spec .ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: rgba(245,196,0,.08); color: var(--acc); flex: none; }
 .spec .k { font-size: 11.5px; color: var(--dim); }
@@ -87,18 +96,18 @@ body.rainbow .rimbg { background:
 .mode.card:hover { border-color: rgba(255,255,255,.16); }
 .foot { margin-top: auto; display: flex; align-items: center; gap: 16px; padding: 12px 14px 12px 18px; }
 .foot p { font-size: 12.5px; color: var(--mut); line-height: 1.45; flex: 1; }
-.go { height: 42px; width: 132px; border-radius: 21px; }
-/* buttons: quieter than the card rim - thin muted gold edge, no white hot spots, faint halo, gold label */
+.go { height: 36px; width: 132px; border-radius: 18px; }
+/* buttons: one look everywhere, a light see-through pill (as 'Güncellemeleri denetle' was); the moving rim stays on the edge only: no halo, no dark fill */
 body.gold .rimbox.go .rimbg { background: conic-gradient(from var(--a), #b8901c 0deg, #e6cc7a 40deg, #7a5d10 110deg, #c9a234 180deg, #5e470c 250deg, #d9bb5e 310deg, #b8901c 360deg); }
 .rimbox.go > .edge { padding: 1.2px; }
-.rimbox.go > .glow { opacity: .1; filter: blur(14px); }
-.rimbox.go > .inner { display: grid; place-items: center; background: linear-gradient(180deg, #1b1c1f, #121315); color: #efdca0; font-weight: 600; letter-spacing: .2px; transition: background .2s, color .2s; }
-.rimbox.go:hover > .inner { background: linear-gradient(180deg, #24221b, #16150f); color: #fff1c4; }
-.rimbox.go:hover > .glow { opacity: .2; }
+.rimbox.go > .glow { display: none; }
+.rimbox.go > .inner { display: grid; place-items: center; background: rgba(255,255,255,.06); color: var(--tx); font-size: 13px; transition: background .2s; }
+.rimbox.go:hover > .inner { background: rgba(255,255,255,.1); }
 .rimbox.go:active { transform: translateY(1px); }
-.go .inner { display: grid; place-items: center; background: #0d0d0e; font-weight: 600; font-size: 14px; }
-.go:hover .glow { opacity: .6; }
-.go .edge { padding: 2px; }
+/* a small one (Geri, Güncellemeleri denetle): as wide as its label */
+.rimbox.go.sm { width: auto; }
+.rimbox.go.sm > .inner { padding: 0 16px; }
+.rimbox.go:has(> .inner:disabled) { opacity: .45; pointer-events: none; }
 
 /* screen 2: setup */
 .active { height: 212px; }
@@ -194,6 +203,7 @@ body.v1 #s-setup.on { justify-content: center; padding-bottom: 40px; }
 .morelink svg { width: 12px; height: 12px; vertical-align: -1px; margin-left: 4px; transition: transform .25s; }
 /* the number of steps is not shown: no 'Adım i / n' counter and no per-step pips; the percentage stays */
 .ahead .cnt, #pips { display: none; }
+body.alone .ahead, body.alone #pct { display: none; }
 /* no log on the setup screen: the log stays in the file, opened from the summary ("Kayıtları aç") */
 body.v1.drawer .morelink svg { transform: rotate(180deg); }
 body.v1.drawer #s-setup.on { justify-content: flex-start; }
@@ -445,6 +455,8 @@ body.onwelcome .stepper { visibility: hidden; }
 .wnav .pd i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); transition: width .3s; }
 .wnav .pd i.on { width: 20px; background: var(--acc); }
 .wnav .btn1[disabled] { opacity: .35; cursor: default; }
+#wnext { width: 130px; cursor: pointer; }
+#wnext.off { opacity: .35; cursor: default; pointer-events: none; }
 .chk { width: 640px; margin-top: 22px; padding: 4px 0; text-align: left; }
 .chk .r { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 14px; padding: 12px 18px; }
 .chk .r + .r { border-top: 1px solid var(--line); }
@@ -482,9 +494,9 @@ body.bgice .win { background: #09090a; }
 #apmark .dic .ck { display: none; } #apmark .dic.go .ck { display: block; }
 .aplist { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; overflow: auto; padding-right: 2px; }
 .aprow { position: relative; display: grid; grid-template-columns: 26px 40px 1fr 170px 150px; align-items: center; gap: 14px; padding: 9px 16px 9px 14px; cursor: pointer; transition: border-color .2s, background .2s; overflow: hidden; }
-.aprow:hover { border-color: rgba(255,255,255,.14); }
+.aprow:not(.na):hover { border-color: rgba(255,255,255,.14); }
 .aprow.sel { border-color: color-mix(in srgb, var(--acc) 38%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 7%, transparent), rgba(255,255,255,.015)); }
-.aprow.lock { cursor: default; }
+.aprow.lock, .aprow.na { cursor: default; }
 /* round tick */
 .tk2 { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.22); display: grid; place-items: center; transition: background .2s, border-color .2s; }
 .tk2 svg { width: 12px; height: 12px; opacity: 0; transition: opacity .15s; }
@@ -522,7 +534,7 @@ body.bgice .win { background: #09090a; }
 .apsum > b, .apsum > span { position: relative; top: -1px; }
 #apcheck { padding-bottom: 2px; }
 .apfoot .go { width: 150px; flex: none; cursor: pointer; }
-.apfoot .go .inner { display: grid; place-items: center; height: 40px; font-weight: 600; font-size: 14px; }
+.apfoot .go .inner { display: grid; place-items: center; }
 .apfoot .go.off { opacity: .45; pointer-events: none; }
 
 /* app mode (?app=1): the page is the real window; only .win shows, filling it */
@@ -535,7 +547,7 @@ body.app .title .wc span { cursor: pointer; padding: 4px 6px; }</style>
 <body class="gold">
 
 <div class="ctl">
-  <span>Uygulama</span><button data-app="progress">progress</button><button data-app="apps">apps</button>
+  
   <span>Ekran</span><button data-s="welcome">0 Hoş geldin</button><button data-s="pc">1 Bilgisayar</button><button data-s="setup">2 Kurulum</button><button data-s="done">3 Özet</button>
   <span>Logo</span><button data-logo="shader">Shader</button><button data-logo="tile">Altın karo</button><button data-logo="liquid">Sıvı metal</button><button data-logo="flat">Düz</button><button data-logo="dots">Nokta</button><span>Stil</span><select id="shst"></select><span>İşaret</span><select id="glsel"></select><span>Simge</span><select id="sicsel"></select><span>Renk</span><select id="accsel"></select><span>Açılış</span><select id="welsel"></select><span>Kaydırıcı</span><select id="slsel"></select><span>Bitiş</span><select id="dnsel"></select><span>Arkaplan</span><select id="bgsel"><option value="ice">Buz tozu (koyu)</option><option value="old">Mevcut</option></select><span>Kenar</span><button data-rim="gold">Altın</button><button data-rim="rainbow">Gökkuşağı</button>
   <span>Atla</span><button id="jump">Ekran adımına</button><span>Kayıt</span><button data-v="v0">Panel</button><button data-v="v1">1 Ortala</button><button data-v="v2">2 Liste</button><span>Hız</span><button data-sp="1">Normal</button><button data-sp="0.3">Hızlı</button>
@@ -551,7 +563,7 @@ body.app .title .wc span { cursor: pointer; padding: 4px 6px; }</style>
     <div class="wpage">
       <div class="wicon" id="wicon"></div>
       <div class="wtitle">cullewie's progress</div>
-      <div class="wsub" id="wsub">Windows'u oyun için hazırlar. Bir mod seçersin; güncellemeler, sürücü ve ayarlar kendiliğinden kurulur.</div>
+      <div class="wsub" id="wsub">Gerekli uygulamaları kurar, ekran kartı sürücüsünü yeniler. Oyun için güç ve sistem ayarlarını düzenler.</div>
       <div class="wfeat" id="wfeat"><div>Düşük gecikme</div><div>Temiz sürücü</div><div>Gereksizler kapalı</div></div>
       <div class="rimbox go" id="wgo"><div class="rimbg glow"></div><div class="inner">Başla</div><div class="rimbg edge"></div></div>
     </div>
@@ -560,7 +572,7 @@ body.app .title .wc span { cursor: pointer; padding: 4px 6px; }</style>
       <div class="sub">Kurulum bu kontroller bitince başlar. Bir sorun varsa burada görürsün.</div>
       <div class="card chk" id="chk"></div>
     </div>
-    <div class="wnav"><button class="btn2" id="wback">Geri</button><div class="pd"><i></i><i></i></div><button class="btn1" id="wnext">Devam</button></div>
+    <div class="wnav"><div class="rimbox go sm" id="wback"><div class="inner">Geri</div><div class="rimbg edge"></div></div><div class="pd"><i></i><i></i></div><div class="rimbox go" id="wnext"><div class="rimbg glow"></div><div class="inner">Devam</div><div class="rimbg edge"></div></div></div>
   </section>
 
   <section class="screen" id="s-pc">
@@ -568,9 +580,13 @@ body.app .title .wc span { cursor: pointer; padding: 4px 6px; }</style>
     <div class="specs" id="specs"></div>
     <div class="lbl" style="margin-top:4px">Mod</div>
     <div class="modes" id="modes"></div>
+    <div class="lbl" style="margin-top:4px">Yapılacaklar</div>
+    <div class="todo" id="todo"></div>
+    <div class="lbl" style="margin-top:4px" id="pcappslbl">Uygulamalar</div>
+    <div class="pcapps" id="pcapps"></div>
     <div class="card foot">
-      <p id="footnote">Önce bekleyen Windows güncellemeleri kurulur. Sonra bilgisayar 3 kez yeniden başlar; her açılışta bu pencere kaldığı yerden devam eder.</p>
-      <div class="rimbox go" id="go"><div class="rimbg glow"></div><div class="inner">Başlat</div><div class="rimbg edge"></div></div>
+      <p id="footnote">Bilgisayar 3 kez yeniden başlar; her açılışta bu pencere kaldığı yerden devam eder.</p>
+      <div class="rimbox go" id="go"><div class="rimbg glow"></div><div class="inner" id="gotx">Başlat</div><div class="rimbg edge"></div></div>
     </div>
   </section>
 
@@ -593,7 +609,7 @@ body.app .title .wc span { cursor: pointer; padding: 4px 6px; }</style>
     <div class="ahd">
       <div id="apmark"></div>
       <div><h1 id="aptitle">Uygulamaların</h1><div class="sub" id="apsub">Hepsi üreticinin sunucusundan iner; imzası tutmayan dosya çalıştırılmaz.</div></div>
-      <div class="ahr" id="apright"><button class="btn2" id="apcheck">Güncellemeleri denetle</button></div>
+      <div class="ahr" id="apright"><div class="rimbox go sm"><button class="inner" id="apcheck">Güncellemeleri denetle</button><div class="rimbg edge"></div></div></div>
     </div>
     <div class="aplist" id="aplist"></div>
     <div class="card apfoot">
@@ -677,7 +693,6 @@ const DETAIL = {
 function stepsFor(m) {
   if (m === 'vanilla') return [{ t: 'Varsayılan ayarlar', s: 'Windows ayarları varsayılan durumuna döndürülüyor.', i: 'undo', log: 'Restoring Windows defaults' }];
   const a = [
-    { t: 'Windows güncellemeleri', s: 'Bekleyen Windows güncellemeleri indiriliyor ve kuruluyor.', i: 'refresh', log: 'Windows Update: 2 updates to install' },
     { t: 'Güvenli mod hazırlığı', s: 'Eski sürücü temizliği ve Defender ayarları için hazırlık yapılıyor.', i: 'shield', log: 'DDU downloaded, hash verified' },
     { t: 'Güvenli moda geçiş', s: 'Bilgisayar güvenli modda yeniden başlatılıyor. Uygulama kendiliğinden açılacak.', i: 'power', r: 1, log: 'Restart 1/3: safe mode' },
     { t: 'Sürücü ve Defender', s: 'Eski ekran kartı sürücüsü siliniyor, Defender ayarları değiştiriliyor.', i: 'trash', log: 'DDU: NVIDIA driver removed' },
@@ -703,7 +718,7 @@ function summaryFor(m) {
     : m === 'xbox' ? ['Windows Update yalnızca aylık güncellemeyi alıyor.', 'Store ve Xbox bileşenleri kuruldu.', 'Gereksiz hizmetler kapatıldı.']
     : ['Windows Update yalnızca aylık güncellemeyi alıyor.', 'Microsoft Store kullanılabilir durumda.', 'Xbox kaldırıldı.'];
   return [
-    ['windows', 'Windows özellikleri', ["Widget'lar, Copilot ve reklamlar kapatıldı.", 'Telemetri ve öneriler kapatıldı.', "Edge'in arka plan özellikleri kapatıldı.", 'Koyu tema ve Gezgin düzeni uygulandı.']],
+    ['windows', 'Windows özellikleri', ["Widget'lar, Copilot ve reklamlar kapatıldı.", 'Telemetri ve öneriler kapatıldı.', "Edge'in arka plan özellikleri kapatıldı.", 'Koyu tema, siyah masaüstü ve Gezgin düzeni uygulandı.']],
     ['shield', 'Güvenlik ve kurtarma', ['Defender hafifletildi; gerçek zamanlı koruma açık.', 'Sistem Geri Yükleme ve BitLocker kapatıldı.', "FACEIT'in istediği güvenlik özelliklerine dokunulmadı."]],
     ['pad', 'Oyun ayarları', ['Oyun Modu açıldı, oyun kaydı kapatıldı.', 'GPU zamanlaması açıldı.', 'Fare ivmesi ve bellek sıkıştırma kapatıldı.']],
     ['monitor', 'Ekran kartı ve monitör', ['NVIDIA sürücüsü kuruldu; oyun profili uygulandı.', 'Monitör 360 Hz.', `Ölçekleme: ${disp.mode}, ${disp.who === 'Ekran' ? 'monitör' : 'ekran kartı'} yapıyor.`, `Aydınlık %${disp.b} · kontrast %${disp.c} · gama ${disp.g.toFixed(2)} · canlılık %${disp.v}.`]],
@@ -760,9 +775,9 @@ function setSlider(v) {
 }
 const WELS = [
   ['mevcut', 'Mevcut (etiketli)', "Windows'u oyun için hazırlar. Bir mod seçersin; güncellemeler, sürücü ve ayarlar kendiliğinden kurulur.", 'chips', ['Düşük gecikme', 'Temiz sürücü', 'Gereksizler kapalı']],
-  ['a', 'A · Sade, etiketsiz', "Windows güncellemelerini ve ekran kartı sürücüsünü kurar. Güç ve sistem ayarlarını seçtiğin moda göre düzenler.", 'none', []],
+  ['a', 'A · Sade, etiketsiz', "Gerekli uygulamaları kurar, ekran kartı sürücüsünü yeniler. Oyun için güç ve sistem ayarlarını düzenler.", 'none', []],
   ['gpt', 'ChatGPT son öneri', 'Eski ekran kartı sürücüsü güvenli modda kaldırılır; ekran kısa süreliğine kararabilir. Güncellemeler ve güncel sürücü kurulur, güç, ekran ve Windows ayarları seçtiğin moda göre düzenlenir.', 'none', []],
-  ['isim', 'A · İsim etiketleri', "Windows güncellemelerini ve ekran kartı sürücüsünü kurar. Güç ve sistem ayarlarını seçtiğin moda göre düzenler.", 'chips', ['Güncellemeler', 'Ekran kartı sürücüsü', 'Windows ayarları']],
+  ['isim', 'A · İsim etiketleri', "Gerekli uygulamaları kurar, ekran kartı sürücüsünü yeniler. Oyun için güç ve sistem ayarlarını düzenler.", 'chips', ['Güncellemeler', 'Ekran kartı sürücüsü', 'Windows ayarları']],
   ['satir', 'A · Üç satır', "Windows'u oyun için hazırlar. Seçtiğin moda göre her şeyi kendisi kurar ve devam eder.", 'rows', [['Güncellemeler', 'Windows ve ekran kartı sürücüsü'], ['Performans', 'Güç planı ve zamanlayıcı'], ['Windows düzeni', 'Özellikler ve hizmetler']]]
 ];
 function setWelcome(key) {
@@ -776,7 +791,7 @@ function askHtml(n) {
   return `
     <div class="ahead">${logos(mode)}<span class="mn">${MODES[mode].name}</span><span class="cnt">Adım ${idx + 1} / ${n}</span></div>
     <div class="amain" style="margin-top:12px">${rim('ring', ic('monitor')).replace('class="rimbox ring"', 'class="rimbox ring" id="ring"')}
-      <div class="atext"><h2>Ekran ayarları</h2><p>${window.MON || 'DELL AW2523HF · 1920 × 1080 · 360 Hz'}. Ölçeklemeyi ve renkleri seç; seçmeden kurulum devam etmez.</p></div><div class="pct" id="pct">%0</div></div>
+      <div class="atext"><h2>Ekran ayarları</h2><p>${window.MON || 'DELL AW2523HF · 1920 × 1080 · 360 Hz'}. Ölçeklemeyi ve renkleri seç; ${window.ALONE ? 'Devam ile ekran kartı sürücüsüne yazılır.' : 'seçmeden kurulum devam etmez.'}</p></div><div class="pct" id="pct">%0</div></div>
     <div class="askgrid">
       <div><div class="lbl">Ölçekleme</div>
         <div class="tiles">${SCALE.map(([nm, k], j) => `<div class="tile" data-mode="${nm}"><i class="ck2">${TICKSVG}</i><div class="mon"><div class="scr"><div class="pic ${k}"><canvas class="shcopy img" data-k="${j + 3}"></canvas><svg viewBox="0 0 96 96" preserveAspectRatio="none"><defs><mask id="scm${j}"><path d="${FV.a} ${FV.b}" fill="#fff"/><path d="${FV.cut}" fill="#000"/></mask></defs><rect width="96" height="96" fill="#0b0d10" opacity=".85" mask="url(#scm${j})"/></svg></div></div><div class="stand"></div></div><span>${nm}</span></div>`).join('')}</div>
@@ -1225,8 +1240,16 @@ function renderPc() {
     const body = `<div class="logos">${logos(m)}</div><div class="nm">${MODES[m].name}</div><div class="ds">${MODES[m].desc}</div>`;
     return m === mode ? rim('mode', body).replace('class="rimbox mode"', `class="rimbox mode" data-m="${m}"`) : `<div class="card mode" data-m="${m}">${body}</div>`;
   }).join('');
+  const TODO = [['refresh', 'Windows güncellemeleri'], ['download', 'Temiz NVIDIA sürücüsü'], ['bolt', 'Güç planı'], ['sliders', 'Sistem ayarları'], ['monitor', 'Ekran ayarları'], ['bag', 'Uygulamalar']];
+  $('todo').innerHTML = TODO.map(([i, t], k) => `<div class="card spec"><div class="ico">${ic(i)}</div><div style="min-width:0"><div class="k">${k + 1}. adım</div><div class="v">${t}</div></div></div>`).join('');
+  $('pcapps').innerHTML = APPS.filter(a => a.n !== 'NVIDIA sürücüsü').map(a => {
+    // have: undefined while this PC is still being read (the real window), null when not installed
+    const src = APPICON[ICONKEY[a.n]], todo = a.have !== undefined && needs(a);
+    const [cls, tx] = a.have === undefined ? ['', 'Bakılıyor'] : todo ? ['warn', a.have ? 'Güncellenecek' : 'Kurulacak'] : ['ok', 'Kurulu'];
+    return `<div class="card pcapp">${src ? `<img src="${src}" alt="">` : ''}<div class="nm">${a.n}</div><div class="stt ${cls}"><i class="dt"></i>${tx}</div></div>`;
+  }).join('');
   $('footnote').textContent = mode === 'vanilla' ? 'Windows ayarları varsayılan durumuna döner. Ekran kartı sürücüsü kalır.'
-    : 'Önce bekleyen Windows güncellemeleri kurulur. Sonra bilgisayar 3 kez yeniden başlar; her açılışta bu pencere kaldığı yerden devam eder.';
+    : 'Bilgisayar 3 kez yeniden başlar; her açılışta bu pencere kaldığı yerden devam eder.';
   document.querySelectorAll('.mode').forEach(e => e.onclick = () => { mode = e.dataset.m; renderPc(); });
 }
 // 15 dots in a 5 x 3 grid (row by row in the DOM); data-r = the order they light in: column by column
@@ -1340,7 +1363,11 @@ const APPS = [
   { n: 'FACEIT AC', d: 'FACEIT hile koruması', have: null, self: true, mb: 61 },
   { n: 'DDU', d: 'Ekran kartı sürücüsü temizleyici', have: '18.1.6.3', newest: '18.1.6.3', mb: 2 },
   { n: 'AMD chipset', d: 'AMD yonga seti sürücüsü', have: '8.09.28.1124', newest: '8.09.28.1124', mb: 72 },
+  { n: 'NVIDIA sürücüsü', d: 'Ekran kartı sürücüsü', have: '621.47', newest: '621.47', mb: 0 },
 ];
+APPICON.nvidia = 'data:image/png;base64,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';
+// the setup's last part: after the display step the apps window installs everything, then the summary comes
+let apFlow = false;
 const needs = a => !a.have || (a.newest && a.newest !== a.have);
 let apSel = new Set(), apPhase = 'pick', apRun = {};
 const TICKSVG = '<svg viewBox="0 0 12 12"><path d="M2.6 6.3l2.2 2.2 4.6-4.8" fill="none" stroke="#0b0d10" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1375,7 +1402,7 @@ function renderApps() {
   }
 }
 // installed: the app's own icon; not installed yet: its initial on a shader tile
-const ICONKEY = { 'Chrome': 'chrome', 'TeamSpeak': 'teamspeak', 'Steam': 'steam', 'Spotify': 'spotify', 'FACEIT AC': 'faceit', 'DDU': 'ddu', 'AMD chipset': 'amd' };
+const ICONKEY = { 'Chrome': 'chrome', 'TeamSpeak': 'teamspeak', 'Steam': 'steam', 'Spotify': 'spotify', 'FACEIT AC': 'faceit', 'DDU': 'ddu', 'AMD chipset': 'amd', 'NVIDIA sürücüsü': 'nvidia' };
 let apIconMode = 'orijinal';
 function apTile(a, k) {
   const src = APPICON[ICONKEY[a.n]];
@@ -1398,7 +1425,7 @@ function apUpdate() {
   });
 }
 function apMark(done) {
-  // while picking the header shows the app's logo; when done, the ice tile with a check (as in cullewie's progress)
+  // while picking the header shows the app's logo; when done, the ice tile with a check (as in cullewie's apps)
   $('apmark').innerHTML = done ? `<div class="dic karo">${shaderHtml(5, 7)}<svg class="ck" viewBox="0 0 54 54"><path d="M17 28 L24 35 L38 19"/></svg></div>` : `<div class="aplogo">${fvShader(46)}</div>`;
   if (done) setTimeout(() => { const d = $('apmark').querySelector('.dic'); if (d) d.classList.add('go'); }, 250);
 }
@@ -1444,13 +1471,15 @@ function renderAppsScreen() {
   apSel = new Set(APPS.filter(needs).map(a => a.n));
   $('aptitle').textContent = 'Uygulamaların';
   $('apsub').textContent = 'Hepsi üreticinin sunucusundan iner; imzası tutmayan dosya çalıştırılmaz.';
-  $('apright').innerHTML = '<button class="btn2" id="apcheck">Güncellemeleri denetle</button>';
+  $('apright').innerHTML = '<div class="rimbox go sm"><button class="inner" id="apcheck">Güncellemeleri denetle</button><div class="rimbg edge"></div></div>';
   $('apcheck').onclick = () => { $('apcheck').textContent = 'Denetleniyor…'; setTimeout(() => { const c = $('apcheck'); if (c) c.textContent = 'Güncellemeleri denetle'; }, 1200); };
   $('apbar').style.width = '0%';
   apMark(false); renderApps();
+  if (apFlow) setTimeout(() => { if (screen === 'apps' && apPhase === 'pick') apStart(); }, 900);
 }
-$('apgo').onclick = () => { if (apPhase === 'pick' && apSel.size) apStart(); else if (apPhase !== 'run') renderAppsScreen(); };
+$('apgo').onclick = () => { if (apPhase === 'pick' && apSel.size) apStart(); else if (apPhase === 'done' && apFlow) { apFlow = false; show('done'); } else if (apPhase !== 'run') renderAppsScreen(); };
 function setApp(which) { show(which === 'apps' ? 'apps' : 'welcome'); }
+let pcTimer = 0;
 function show(s) {
   screen = s; cancelAnimationFrame(raf);
   const apps = s === 'apps';
@@ -1463,6 +1492,13 @@ function show(s) {
   document.body.classList.toggle('onwelcome', s === 'welcome');
   if (s === 'welcome') { wpage = 0; renderWelcome(); }
   if (s === 'pc') renderPc();
+  // the pc screen goes on by itself after 15 seconds; the button counts down
+  clearInterval(pcTimer); $('gotx').textContent = 'Başlat';
+  // progress: the mode is chosen first, so the pc screen does not start by itself
+  if (s === 'pc' && false) {
+    let left = 15; $('gotx').textContent = 'Başlat · ' + left;
+    pcTimer = setInterval(() => { left--; if (screen !== 'pc') return clearInterval(pcTimer); if (left <= 0) { clearInterval(pcTimer); $('go').click(); } else $('gotx').textContent = 'Başlat · ' + left; }, 1000);
+  }
   if (s === 'setup') startSetup();
   if (s === 'done') renderDone();
   if (s === 'apps') renderAppsScreen();
@@ -1498,6 +1534,8 @@ if (q.get('rim')) document.title = q.get('rim') === 'gold' ? 'Önizleme: Altın'
 document.querySelectorAll('[data-logo]').forEach(b => b.onclick = () => { logoV = b.dataset.logo; document.querySelectorAll('[data-logo]').forEach(x => x.classList.toggle('on', x === b)); renderIcons(); });
 $('wgo').onclick = () => { wpage = 1; renderWelcome(); };
 $('wback').onclick = () => { wpage = 0; renderWelcome(); };
+// Devam is a rim pill (a div): disabled is kept as its off class, so the code that sets it stays the same
+Object.defineProperty($('wnext'), 'disabled', { get() { return this.classList.contains('off'); }, set(v) { this.classList.toggle('off', !!v); } });
 $('wnext').onclick = () => { if (!$('wnext').disabled) show('pc'); };
 document.querySelector('[data-logo="' + (q.get('logo') || 'shader') + '"]').click();
 $('sicsel').innerHTML = SICS.map((n, k) => k ? `<option value="${k}">${k} ${n}</option>` : '').join('');
@@ -1564,8 +1602,8 @@ $('bgsel').value = q.get('bg') || 'ice';
 const setBg = v => document.body.classList.toggle('bgice', v === 'ice');
 setBg($('bgsel').value); $('bgsel').onchange = () => setBg($('bgsel').value);
 document.querySelectorAll('[data-app]').forEach(b => b.onclick = () => setApp(b.dataset.app));
-if (q.get('app') === 'apps') setApp('apps');
-else { document.querySelector('[data-app="progress"]').classList.add('on'); show(q.get('s') || 'welcome'); }
+// app mode: Web.ps1 may name the first screen (boot=setup after a restart); bridge.js shows it, not the welcome
+if (!q.get('boot')) show(q.get('s') || 'welcome');
 </script>
 <script src="bridge.js"></script>
 </body>
