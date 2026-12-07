@@ -166,6 +166,8 @@ try {
     # the plain command opens the window (Web.ps1): mode choice, progress, the last question; CULLEWIE_MODE=vanilla
     # opens the window too and starts Vanilla Mode by itself; the other CULLEWIE_MODE values and CULLEWIE_APPS keep
     # the console
+    # older releases added a Start menu entry (cullewie) for the old WPF window; this release does not use it
+    Remove-Item -LiteralPath (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\cullewie.lnk') -Force -ErrorAction SilentlyContinue
     $uiScript = Join-Path $activePath 'Web.ps1'
     # CULLEWIE_AUTO=all-in: the window starts All-in by itself, without the mode screen
     $uiMode = (-not $env:CULLEWIE_MODE -or $mode -eq 'vanilla') -and -not $env:CULLEWIE_APPS
