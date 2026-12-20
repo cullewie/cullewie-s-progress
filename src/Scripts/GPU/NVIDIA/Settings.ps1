@@ -188,7 +188,7 @@ $nipfile = @'
       <ProfileSetting>
         <SettingNameInfo>Antialiasing - Mode</SettingNameInfo>
         <SettingID>276757595</SettingID>
-        <SettingValue>0</SettingValue>
+        <SettingValue>1</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
@@ -212,7 +212,7 @@ $nipfile = @'
       <ProfileSetting>
         <SettingNameInfo>Anisotropic Filtering - Mode</SettingNameInfo>
         <SettingID>282245910</SettingID>
-        <SettingValue>0</SettingValue>
+        <SettingValue>1</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
@@ -260,7 +260,7 @@ $nipfile = @'
       <ProfileSetting>
         <SettingNameInfo>Shader Cache - Cache Size</SettingNameInfo>
         <SettingID>11306135</SettingID>
-        <SettingValue>4096</SettingValue>
+        <SettingValue>4294967295</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
@@ -431,7 +431,7 @@ $nipfile = @'
       <ProfileSetting>
         <SettingNameInfo>Shader disk cache maximum size</SettingNameInfo>
         <SettingID>11306135</SettingID>
-        <SettingValue>4096</SettingValue>
+        <SettingValue>4294967295</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
@@ -503,7 +503,7 @@ $nipfile = @'
       <ProfileSetting>
         <SettingNameInfo>Antialiasing - Mode</SettingNameInfo>
         <SettingID>276757595</SettingID>
-        <SettingValue>0</SettingValue>
+        <SettingValue>1</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
@@ -557,7 +557,7 @@ $nipfile = @'
       <ProfileSetting>
         <SettingNameInfo>Anisotropic filtering mode</SettingNameInfo>
         <SettingID>282245910</SettingID>
-        <SettingValue>0</SettingValue>
+        <SettingValue>1</SettingValue>
         <ValueType>Dword</ValueType>
       </ProfileSetting>
       <ProfileSetting>
