@@ -94,7 +94,7 @@
                   {
                       "path":  "Scripts/GPU/NVIDIA/Settings.ps1",
                       "size":  29706,
-                      "sha256":  "fb2c88bfa08b4aab8519b2bf2038ba46404ad3309e20cff41c7cd7d0b5e13975"
+                      "sha256":  "447e84ae24b0fa2d55ee46cabfabead7f58e55f4afd8f0ab18f69f56f7069063"
                   },
                   {
                       "path":  "Scripts/GPU/Refresh-Rate.ps1",
